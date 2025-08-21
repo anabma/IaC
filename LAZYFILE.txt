@@ -20,3 +20,9 @@ docker-compose down
 
 #TERRAFORM INITILIZE
 terraform init
+
+#TERRAFORM PLAN (WITH TOKEN)
+terraform plan --var="hcloud_token=$HetznerToken"
+
+#TETTAFORM APPLY (WITH TOKEN)
+terraform apply --var="hcloud_token=$HetznerToken"
