@@ -1,0 +1,9 @@
+services:
+  terraform:
+    image: utils:local
+    stdin_open: true
+    tty: true
+    environment:
+      - HetznerToken=${HetznerToken}
+    volumes:
+      - ./main:/main
