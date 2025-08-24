@@ -1,6 +1,6 @@
 FROM alpine:latest AS build
 WORKDIR /terraform
-RUN apk add wget zip
+RUN apk add wget zip jq
 RUN wget "https://releases.hashicorp.com/terraform/1.12.2/terraform_1.12.2_linux_amd64.zip"
 RUN unzip terraform_1.12.2_linux_amd64.zip
 
