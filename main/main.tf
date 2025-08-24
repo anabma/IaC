@@ -12,10 +12,81 @@ terraform {
 # Set the variable value in *.tfvars file
 # or using the -var="hcloud_token=..." CLI option
 variable "hcloud_token" {
-  sensitive = true
+  sensitive   = true 
 }
 
 # Configure the Hetzner Cloud Provider
 provider "hcloud" {
   token = var.hcloud_token
 }
+
+#=======================================================
+#           INFRA
+#=======================================================
+
+# 1 cloud network
+
+resource "hcloud_network" "Gr4k8s-net" {
+  name     = "Gr4k8s-net"
+  ip_range = "10.0.0.0/8"
+}
+
+# 1 subnet
+
+resource "hcloud_network_subnet" "Gr4k8s-subnet" {
+  network_id   = hcloud_network.Gr4k8s-net.id
+  type         = "cloud"
+  network_zone = "eu-central"
+  ip_range     = "10.0.0.0/16"
+}
+
+# 3 VM
+
+resource "hcloud_server" "Gr4control-plane-node" {
+  count = 3
+
+  name = "Gr4control-plane-${count.index + 1}"
+  server_type = "cx22"
+  image = "ubuntu-24.04"
+  location = "hel1"
+  keep_disk = "true"
+
+  user_data = <<-EOT
+  #cloud-config
+  users:
+    - name: gg
+      groups: users, admin
+      sudo: ALL=(ALL) NOPASSWD:ALL
+      shell: /bin/bash
+      ssh_authorized_keys:
+        - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC+VzGlZiW20EkPc7L7n6v2ZiIFwGdeEMIjB/tA6ehuJ"
+  write_files:
+    - content: |
+        AllowUsers gg
+        PermitRootLogin no
+        PasswordAuthentication no
+        Port 6622
+      path: /etc/ssh/sshd_config.d/90-cloud-init.conf
+  power_state:
+    mode: reboot
+    message: "Rebooting to apply SSH configuration changes."
+    timeout: 30
+    condition: True
+  EOT
+}
+
+# Bind the servers to the net
+resource "hcloud_server_network" "control-plane-srv-net" {
+  count = length(hcloud_server.Gr4control-plane-node)
+
+  server_id  = hcloud_server.Gr4control-plane-node[count.index].id
+  network_id = hcloud_network.Gr4k8s-net.id
+  ip         = "10.0.0.${count.index + 5}"
+}
+
+# Outputs
+
+output "control-plane-ips" {
+  value = hcloud_server.Gr4control-plane-node[*].ipv4_address
+}
+
