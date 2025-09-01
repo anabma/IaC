@@ -24,5 +24,11 @@ terraform init
 #TERRAFORM PLAN (WITH TOKEN)
 terraform plan --var="hcloud_token=$HetznerToken"
 
-#TETTAFORM APPLY (WITH TOKEN)
+#TERRAFORM APPLY (WITH TOKEN)
 terraform apply --var="hcloud_token=$HetznerToken"
+
+#ANSIBLE PING
+ansible -m ping -i CMT/inventory.yaml all
+
+#ANSIBLE PLAYBOOK
+ansible-playbook -i CMT/inventory.yaml CMT/playbook.yaml

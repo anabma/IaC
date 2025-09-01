@@ -1,0 +1,14 @@
+control_plane:
+  hosts:
+    37.27.244.121:
+      ansible_ssh_user: ml
+      ansible_ssh_private_key_file: keys/ssh_key
+      ansible_ssh_port: 6622
+    46.62.135.107:
+      ansible_ssh_user: ml
+      ansible_ssh_private_key_file: keys/ssh_key
+      ansible_ssh_port: 6622
+    46.62.203.137:
+      ansible_ssh_user: ml
+      ansible_ssh_private_key_file: keys/ssh_key
+      ansible_ssh_port: 6622

@@ -60,9 +60,15 @@ resource "hcloud_server" "Gr4control-plane-node" {
       shell: /bin/bash
       ssh_authorized_keys:
         - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC+VzGlZiW20EkPc7L7n6v2ZiIFwGdeEMIjB/tA6ehuJ"
+    - name: ml
+      groups: users, admin
+      sudo: ALL=(ALL) NOPASSWD:ALL
+      shell: /bin/bash
+      ssh_authorized_keys:
+        - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAMaLmf++pvom5veHYUrClZGHQel55LMm5xnD49uCoJe root@566cc736987f"
   write_files:
     - content: |
-        AllowUsers gg
+        AllowUsers gg ml
         PermitRootLogin no
         PasswordAuthentication no
         Port 6622
