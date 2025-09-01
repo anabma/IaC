@@ -7,5 +7,9 @@ RUN unzip terraform_1.12.2_linux_amd64.zip
 
 FROM alpine:latest
 COPY --from=build /terraform/terraform /usr/bin/terraform
+WORKDIR /main
+RUN apk add jq
+RUN apk add ansible
+RUN apk add openssh-client
 #CMD [ "sleep", "infinity" ]
 #COPY main /main
