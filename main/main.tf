@@ -46,7 +46,7 @@ resource "hcloud_server" "Gr4control-plane-node" {
   count = 3
 
   name = "Gr4control-plane-${count.index + 1}"
-  server_type = "cx22"
+  server_type = "cpx11"
   image = "ubuntu-24.04"
   location = "hel1"
   keep_disk = "true"
