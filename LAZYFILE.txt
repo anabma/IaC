@@ -27,8 +27,20 @@ terraform plan --var="hcloud_token=$HetznerToken"
 #TERRAFORM APPLY (WITH TOKEN)
 terraform apply --var="hcloud_token=$HetznerToken"
 
+#TERRAFORM DESTROY (WITH TOKEN; FORCED)
+terraform destroy --var="hcloud_token=$HetznerToken" -auto-approve
+
 #ANSIBLE PING
 ansible -m ping -i CMT/inventory.yaml all
 
 #ANSIBLE PLAYBOOK
 ansible-playbook -i CMT/inventory.yaml CMT/playbook.yaml
+ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=TESTTOKEN" CMT/playbook.yaml
+
+#SSH controllplane
+ssh user@ip -p 6622 -i ./keys/ssh_key -o StrictHostKeyChecking=no
+
+#CONTROLEPLANE STATUSCHECK
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+sudo kubectl get nodes
+ssh user@ip -p 6622 -i ./keys/ssh_key -o StrictHostKeyChecking=no sudo cat /etc/rancher/k3s/k3s.yaml > kubekonfig.yaml

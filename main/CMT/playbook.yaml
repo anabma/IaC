@@ -5,3 +5,19 @@
   tasks:
     - name: run ping
       ansible.builtin.ping:
+- name: k3s deploy mk1
+  become: true
+  hosts: control_plane_1
+  tasks:
+    - name: Init k3s mk1
+      ansible.builtin.shell:
+        creates: /etc/rancher/k3s/k3s.yaml
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init 
+- name: k3s deploy step2
+  hosts: control_plane_2, control_plane_3
+  become: true
+  tasks:
+    - name: Join control plane servers
+      ansible.builtin.shell:
+        creates: /etc/rancher/k3s/k3s.yaml
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --server https://37.27.244.121:6443
