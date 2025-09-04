@@ -15,7 +15,8 @@ terraform {
 # Set the variable value in *.tfvars file
 # or using the -var="hcloud_token=..." CLI option
 variable "hcloud_token" {
-  sensitive   = true 
+  sensitive   = true
+  type        = string
 }
 
 # Configure the Hetzner Cloud Provider
