@@ -1,5 +1,8 @@
 # Tell terraform to use the provider and select a version.
 terraform {
+  backend "http" {
+    
+  }
   required_providers {
     hcloud = {
       source  = "hetznercloud/hcloud"
