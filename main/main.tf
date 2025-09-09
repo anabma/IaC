@@ -32,7 +32,7 @@ provider "hcloud" {
 # 1 cloud network
 
 resource "hcloud_network" "Grp4k8s-net-ml" {
-  name     = "Gr4k8s-net-ml"
+  name     = "Grp4k8s-net-ml"
   ip_range = "10.0.0.0/8"
 }
 
