@@ -8,7 +8,7 @@ stages:
   - iac-destroy
   - cmt
 
-build-utils:
+.build-utils:
   stage: build
   image: docker
   services:
@@ -18,6 +18,12 @@ build-utils:
   script:
     - cd docker/utils
     - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push .
+  
+
+build-utils-auto:
+  extends: ['.build-utils']
+  stage: build
+  image: docker
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes: 
@@ -25,6 +31,12 @@ build-utils:
     - if: $CI_COMMIT_BRANCH == "ml-pipeline"
       changes: 
         - docker/utils/Dockerfile
+
+build-utils-manual:
+  extends: ['.build-utils']
+  stage: build
+  image: docker
+  when: manual
 
 tf-lint:
   stage: iac-lint
