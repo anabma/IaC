@@ -1,6 +1,6 @@
 # Tell terraform to use the provider and select a version.
 terraform {
-  required_version = "1.13.1"
+  required_version = "1.12.2"
   backend "http" {
     
   }
