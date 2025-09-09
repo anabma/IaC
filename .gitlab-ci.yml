@@ -1,6 +1,6 @@
 stages:
   - build
-  - iac
+#  - iac
   - iac-lint
   - iac-init
   - iac-plan
@@ -17,9 +17,11 @@ build-utils:
     - docker login --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
     - cd docker/utils
-    - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --puch .
+    - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push .
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: 
+        - docker/utils/Dockerfile
     - if: $CI_COMMIT_BRANCH == "ml-pipeline"
       changes: 
         - docker/utils/Dockerfile
@@ -74,7 +76,7 @@ tf-plan:
     - terraform plan
   needs:
 #    - tf-init
-    - tf-lint
+#    - tf-lint
     - tf-validate
 #  dependencies:
 #    - tf-init
@@ -87,9 +89,10 @@ tf-apply:
 #    - cd main
     - terraform apply -auto-approve
   needs:
+    - tf-plan
 #    - tf-init
-    - tf-lint
-    - tf-validate
+  #  - tf-lint
+  #  - tf-validate
 #  dependencies:
 #    - tf-init
 
@@ -97,11 +100,7 @@ tf-destroy:
   extends: ['.tf-init'] 
   stage: iac-destroy
   image: $CI_REGISTRY_IMAGE/utils:latest
-  rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-      when: manual
-    - if: $CI_COMMIT_REF_NAME == "ml-pipeline"
-      when: manual
+  when: manual
   script:
 #    - cd main
     - terraform destroy -auto-approve
@@ -113,9 +112,10 @@ tf-destroy:
 #    - tf-init
 
 cmt:
-  extends: ['.tf-init'] 
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
     - cd CMT
     - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml
+  needs:
+    - tf-apply
