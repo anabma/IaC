@@ -91,7 +91,7 @@ tf-apply:
   needs:
     - tf-plan
 #    - tf-init
-  #  - tf-lint
+    - tf-lint
   #  - tf-validate
 #  dependencies:
 #    - tf-init
