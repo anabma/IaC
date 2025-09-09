@@ -31,15 +31,15 @@ provider "hcloud" {
 
 # 1 cloud network
 
-resource "hcloud_network" "Gr4k8s-net-ml" {
+resource "hcloud_network" "Grp4k8s-net-ml" {
   name     = "Gr4k8s-net-ml"
   ip_range = "10.0.0.0/8"
 }
 
 # 1 subnet
 
-resource "hcloud_network_subnet" "Gr4k8s-subnet-ml" {
-  network_id   = hcloud_network.Gr4k8s-net-ml.id
+resource "hcloud_network_subnet" "Grp4k8s-subnet-ml" {
+  network_id   = hcloud_network.Grp4k8s-net-ml.id
   type         = "cloud"
   network_zone = "eu-central"
   ip_range     = "10.0.0.0/16"
@@ -47,10 +47,10 @@ resource "hcloud_network_subnet" "Gr4k8s-subnet-ml" {
 
 # 3 VM
 
-resource "hcloud_server" "Gr4control-plane-nodet-ml" {
+resource "hcloud_server" "Grp4control-plane-nodet-ml" {
   count = 3
 
-  name = "Gr4control-plane-${count.index + 1}"
+  name = "Grp4control-plane-${count.index + 1}"
   server_type = "cpx11"
   image = "ubuntu-24.04"
   location = "hel1"
@@ -88,16 +88,16 @@ resource "hcloud_server" "Gr4control-plane-nodet-ml" {
 
 # Bind the servers to the net
 resource "hcloud_server_network" "control-plane-srv-net" {
-  count = length(hcloud_server.Gr4control-plane-nodet-ml)
+  count = length(hcloud_server.Grp4control-plane-nodet-ml)
 
-  server_id  = hcloud_server.Gr4control-plane-nodet-ml[count.index].id
-  network_id = hcloud_network.Gr4k8s-net-ml.id
+  server_id  = hcloud_server.Grp4control-plane-nodet-ml[count.index].id
+  network_id = hcloud_network.Grp4k8s-net-ml.id
   ip         = "10.0.0.${count.index + 5}"
 }
 
 # Outputs
 
 output "control-plane-ips" {
-  value = hcloud_server.Gr4control-plane-nodet-ml[*].ipv4_address
+  value = hcloud_server.Grp4control-plane-nodet-ml[*].ipv4_address
 }
 
