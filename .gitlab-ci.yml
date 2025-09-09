@@ -53,7 +53,7 @@ tf-init:
     - tf-lint
 
 tf-validate:
-  extends: .tf-init 
+  extends: ['.tf-init'] 
   stage: iac
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
@@ -66,7 +66,7 @@ tf-validate:
 #   - tf-init
 
 tf-plan:
-  extends: .tf-init
+  extends: ['.tf-init'] 
   stage: iac
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
@@ -80,7 +80,7 @@ tf-plan:
 #    - tf-init
 
 tf-apply:
-  extends: .tf-init
+  extends: ['.tf-init'] 
   stage: iac
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
@@ -94,7 +94,7 @@ tf-apply:
 #    - tf-init
 
 tf-destroy:
-  extends: .tf-init
+  extends: ['.tf-init'] 
   stage: iac
   image: $CI_REGISTRY_IMAGE/utils:latest
   rules:
@@ -113,7 +113,7 @@ tf-destroy:
 #    - tf-init
 
 cmt:
-  extends: .tf-init
+  extends: ['.tf-init'] 
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
