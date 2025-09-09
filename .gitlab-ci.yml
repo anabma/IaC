@@ -16,8 +16,8 @@ stages:
   before_script:
     - docker login --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
-    - mkdir -p docker/utils
-    - cd docker/utils
+#    - mkdir -p docker/utils
+#    - cd docker/utils
     - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push .
   
 
