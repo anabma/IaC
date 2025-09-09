@@ -76,7 +76,7 @@ tf-plan:
     - terraform plan
   needs:
 #    - tf-init
-#    - tf-lint
+    - tf-lint
     - tf-validate
 #  dependencies:
 #    - tf-init
