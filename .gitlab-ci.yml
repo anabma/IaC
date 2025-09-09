@@ -33,7 +33,7 @@ tf-lint:
     - cd main
     - tflint
 
-tf-init:
+.tf-init:
   stage: iac-init
   image: $CI_REGISTRY_IMAGE/utils:latest
   before_script:
