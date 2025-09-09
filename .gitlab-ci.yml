@@ -28,10 +28,10 @@ build-utils-auto:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes: 
-        - docker/utils/Dockerfile
+        - Dockerfile
     - if: $CI_COMMIT_BRANCH == "ml-pipeline"
       changes: 
-        - docker/utils/Dockerfile
+        - Dockerfile
 
 build-utils-manual:
   extends: ['.build-utils']
