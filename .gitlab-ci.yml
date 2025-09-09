@@ -25,14 +25,14 @@ build-utils:
         - docker/utils/Dockerfile
 
 tf-lint:
-  stage: iac
+  stage: iac-lint
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
     - cd main
     - tflint
 
 tf-init:
-  stage: iac
+  stage: iac-init
   image: $CI_REGISTRY_IMAGE/utils:latest
   before_script:
     - cd main
@@ -54,7 +54,7 @@ tf-init:
 
 tf-validate:
   extends: ['.tf-init'] 
-  stage: iac
+  stage: iac-plan
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
@@ -67,7 +67,7 @@ tf-validate:
 
 tf-plan:
   extends: ['.tf-init'] 
-  stage: iac
+  stage: iac-plan
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
@@ -81,7 +81,7 @@ tf-plan:
 
 tf-apply:
   extends: ['.tf-init'] 
-  stage: iac
+  stage: iac-apply
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
@@ -95,7 +95,7 @@ tf-apply:
 
 tf-destroy:
   extends: ['.tf-init'] 
-  stage: iac
+  stage: iac-destroy
   image: $CI_REGISTRY_IMAGE/utils:latest
   rules:
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
