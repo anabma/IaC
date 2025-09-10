@@ -130,6 +130,6 @@ cmt:
   script:
     - ls -al
     - cd main/CMT
-    - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml
+    - ansible-playbook -i inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" playbook.yaml
   needs:
     - tf-apply
