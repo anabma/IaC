@@ -44,3 +44,6 @@ ssh user@ip -p 6622 -i ./keys/ssh_key -o StrictHostKeyChecking=no
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 sudo kubectl get nodes
 ssh user@ip -p 6622 -i ./keys/ssh_key -o StrictHostKeyChecking=no sudo cat /etc/rancher/k3s/k3s.yaml > kubekonfig.yaml
+
+#HCLOUD CLI
+docker run --rm -e HCLOUD_TOKEN="r3Z3JslDeCmBnsTycKH7BGcX2vaLnUgEZaaBIjHZkyONbm3NPwTpIh9qj2NcKQ5m" hetznercloud/cli:latest cmd
