@@ -1,17 +1,25 @@
 control_plane:
   hosts:
     control_plane_1:
-      ansible_host: 37.27.244.121
-      ansible_ssh_user: ml
-      ansible_ssh_private_key_file: keys/ssh_key
-      ansible_ssh_port: 6622
-    control_plane_2:
-      ansible_host: 46.62.135.107
-      ansible_ssh_user: ml
-      ansible_ssh_private_key_file: keys/ssh_key
-      ansible_ssh_port: 6622
-    control_plane_3:
       ansible_host: 46.62.203.137
       ansible_ssh_user: ml
       ansible_ssh_private_key_file: keys/ssh_key
       ansible_ssh_port: 6622
+    control_plane_2:
+      ansible_host: 37.27.244.121
+      ansible_ssh_user: ml
+      ansible_ssh_private_key_file: keys/ssh_key
+      ansible_ssh_port: 6622
+    control_plane_3:
+      ansible_host: 46.62.135.107
+      ansible_ssh_user: ml
+      ansible_ssh_private_key_file: keys/ssh_key
+      ansible_ssh_port: 6622
+      
+worker_nodes:
+  hosts:
+    worker_1:
+      ansible_host: 23.88.73.167
+      ansible_ssh_user: root
+      ansible_ssh_private_key_file: keys/ssh_key_worker
+      ansible_ssh_port: 22

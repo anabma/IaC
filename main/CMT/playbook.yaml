@@ -20,4 +20,11 @@
     - name: Join control plane servers
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
-        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --server https://37.27.244.121:6443
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --server https://46.62.203.137:6443
+- name: Join worker node
+  hosts: worker_nodes
+  become: true
+  tasks:
+    - name: Install and join worker
+      ansible.builtin.shell:
+        cmd: curl -sfL https://get.k3s.io | K3S_URL=https://46.62.203.137:6443 K3S_TOKEN={{ cluster_token }} sh -s - agent
