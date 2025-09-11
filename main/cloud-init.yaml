@@ -19,7 +19,7 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     shell: /bin/bash
     ssh_authorized_keys:
-      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAMaLmf++pvom5veHYUrClZGHQel55LMm5xnD49uCoJe root@566cc736987f"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILBgztEZQtZZ2zEWlGyqT5nNoZI45oEZv0aXSuklhsAR root@1a217fbac5ec"
   - name: kia
     groups: users, admin
     sudo: ALL=(ALL) NOPASSWD:ALL
@@ -32,6 +32,12 @@ users:
     shell: /bin/bash
     ssh_authorized_keys:
       - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S anab.mohamed@chasacademy.se"
+  - name: grp4
+    groups: users, admin
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S"
 write_files:
   - content: |
       AllowUsers gg ml otilija kia anab
