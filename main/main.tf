@@ -59,35 +59,35 @@ resource "hcloud_server" "Grp4control-plane-nodet-ml" {
   image = "ubuntu-24.04"
   location = "hel1"
   keep_disk = "true"
-
-  user_data = <<-EOT
-  #cloud-config
-  users:
-    - name: gg
-      groups: users, admin
-      sudo: ALL=(ALL) NOPASSWD:ALL
-      shell: /bin/bash
-      ssh_authorized_keys:
-        - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC+VzGlZiW20EkPc7L7n6v2ZiIFwGdeEMIjB/tA6ehuJ"
-    - name: ml
-      groups: users, admin
-      sudo: ALL=(ALL) NOPASSWD:ALL
-      shell: /bin/bash
-      ssh_authorized_keys:
-        - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAMaLmf++pvom5veHYUrClZGHQel55LMm5xnD49uCoJe root@566cc736987f"
-  write_files:
-    - content: |
-        AllowUsers gg ml
-        PermitRootLogin no
-        PasswordAuthentication no
-        Port 6622
-      path: /etc/ssh/sshd_config.d/90-cloud-init.conf
-  power_state:
-    mode: reboot
-    message: "Rebooting to apply SSH configuration changes."
-    timeout: 30
-    condition: True
-  EOT
+  user_data = file("cloud-init.yaml")
+  #user_data = <<-EOT
+  ##cloud-config
+  #users:
+    #- name: gg
+      #groups: users, admin
+      #sudo: ALL=(ALL) NOPASSWD:ALL
+      #shell: /bin/bash
+      #ssh_authorized_keys:
+        #- "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC+VzGlZiW20EkPc7L7n6v2ZiIFwGdeEMIjB/tA6ehuJ"
+    #- name: ml
+      #groups: users, admin
+      #sudo: ALL=(ALL) NOPASSWD:ALL
+      #shell: /bin/bash
+      #ssh_authorized_keys:
+        #- "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAMaLmf++pvom5veHYUrClZGHQel55LMm5xnD49uCoJe root@566cc736987f"
+  #write_files:
+    #- content: |
+        #AllowUsers gg ml
+        #PermitRootLogin no
+        #PasswordAuthentication no
+        #Port 6622
+      #path: /etc/ssh/sshd_config.d/90-cloud-init.conf
+  #power_state:
+    #mode: reboot
+    #message: "Rebooting to apply SSH configuration changes."
+    #timeout: 30
+    #condition: True
+  #EOT
 }
 
 # Bind the servers to the net
@@ -105,3 +105,20 @@ output "control-plane-ips" {
   value = hcloud_server.Grp4control-plane-nodet-ml[*].ipv4_address
 }
 
+output "inventory-ml" {
+  value = {
+    for id, server in hcloud_server.Grp4control-plane-nodet-ml:
+    "controler_${id+1}" => server.ipv4_address
+  }
+}
+
+resource "local_file" "ansible_inventory" {
+  filename = "${path.module}/../CMT/inventory.yaml"
+
+  content = templatefile("${path.module}/inventory.tmpl", {
+    servers = {
+      for id, server in hcloud_server.Kia-in-control :
+      "controler_${idx + 1}" => server.ipv4_address
+    }
+  })
+}
