@@ -108,7 +108,7 @@ output "control-plane-ips" {
 output "inventory-ml" {
   value = {
     for id, server in hcloud_server.Grp4control-plane-nodet-ml:
-    "controler_${id+1}" => server.ipv4_address
+    "control_plane_${id+1}" => server.ipv4_address
   }
 }
 
@@ -118,7 +118,7 @@ resource "local_file" "ansible_inventory" {
   content = templatefile("${path.module}/../CMT/inventory.tmpl", {
     servers = {
       for id, server in hcloud_server.Grp4control-plane-nodet-ml:
-      "controler_${id+1}" => server.ipv4_address
+      "control_plane_${id+1}" => server.ipv4_address
     }
   })
 }

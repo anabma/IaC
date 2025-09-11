@@ -120,21 +120,14 @@ tf-destroy:
 #  dependencies:
 #    - tf-init
 
-.cmt-keys:
+cmt:
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
-  script:
+  before_script:
     - echo "$SSH_KEY" | base64 -d > /keys/key
     - echo "$WORKER_KEY" | base64 -d > /keys/worker_key
     - chmod 600 /keys/key
     - chmod 600 /keys/worker_key
-  needs:
-    - tf-apply
-
-cmt:
-  extends: .cmt-keys
-  stage: cmt
-  image: $CI_REGISTRY_IMAGE/utils:latest
   script:
     - ls -al
     - ls keys -al
