@@ -115,7 +115,7 @@ output "inventory-ml" {
 resource "local_file" "ansible_inventory" {
   filename = "${path.module}/../CMT/inventory.yaml"
 
-  content = templatefile("${path.module}/inventory.tmpl", {
+  content = templatefile("${path.module}/../CMT/inventory.tmpl", {
     servers = {
       for id, server in hcloud_server.Grp4control-plane-nodet-ml:
       "controler_${id+1}" => server.ipv4_address
