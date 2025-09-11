@@ -123,12 +123,11 @@ tf-destroy:
 cmt:
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
-  before_script:
+  script:
     - echo "$SSH_KEY" | base64 -d > /keys/key
     - echo "$WORKER_KEY" | base64 -d > /keys/worker_key
     - chmod 600 /keys/key
     - chmod 600 /keys/worker_key
-  script:
     - ls -al
     - ls keys -al
     - ls CMT -al
