@@ -117,8 +117,8 @@ resource "local_file" "ansible_inventory" {
 
   content = templatefile("${path.module}/inventory.tmpl", {
     servers = {
-      for id, server in hcloud_server.Kia-in-control :
-      "controler_${idx + 1}" => server.ipv4_address
+      for id, server in hcloud_server.Grp4control-plane-nodet-ml:
+      "controler_${idx+1}" => server.ipv4_address
     }
   })
 }
