@@ -1,3 +1,5 @@
-terraform.tfvars
-/keys/
+*.tfvars
+*.terraform*
+*.tfstate*
+
 kubekonfig.yaml

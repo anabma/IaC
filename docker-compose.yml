@@ -8,3 +8,5 @@ services:
       - ANSIBLE_HOST_KEY_CHECKING=false
     volumes:
       - ./main:/main
+      - ./CMT:/CMT
+      - ./keys:/keys

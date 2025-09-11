@@ -1,11 +1,7 @@
 stages:
   - build
-#  - iac
-  - iac-lint
   - iac-init
-  - iac-plan
-  - iac-apply
-  - iac-destroy
+  - iac-exec
   - cmt
 
 .build-utils:
@@ -40,7 +36,7 @@ build-utils-manual:
   when: manual
 
 tf-lint:
-  stage: iac-lint
+  stage: iac-init
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
     - cd main
@@ -69,7 +65,7 @@ tf-lint:
 
 tf-validate:
   extends: ['.tf-init'] 
-  stage: iac-plan
+  stage: iac-init
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
@@ -82,7 +78,7 @@ tf-validate:
 
 tf-plan:
   extends: ['.tf-init'] 
-  stage: iac-plan
+  stage: iac-exec
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
@@ -96,7 +92,7 @@ tf-plan:
 
 tf-apply:
   extends: ['.tf-init'] 
-  stage: iac-apply
+  stage: iac-exec
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
@@ -111,7 +107,7 @@ tf-apply:
 
 tf-destroy:
   extends: ['.tf-init'] 
-  stage: iac-destroy
+  stage: iac-exec
   image: $CI_REGISTRY_IMAGE/utils:latest
   when: manual
   script:
@@ -124,12 +120,23 @@ tf-destroy:
 #  dependencies:
 #    - tf-init
 
+.cmt-keys:
+  stage: cmt
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+    - echo "$SSH_KEY" | base64 -d > /keys/key
+    - echo "$WORKER_KEY" | base64 -d > /keys/worker_key
+    - chmod 600 /keys/key
+    - chmod 600 /keys/worker_key
+  needs:
+    - tf-apply
+
 cmt:
+  extends: .cmt-keys
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
     - ls -al
-    - cd main/CMT
-    - ansible-playbook -i inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" playbook.yaml
+    - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml
   needs:
     - tf-apply
