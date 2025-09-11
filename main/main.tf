@@ -51,7 +51,7 @@ resource "hcloud_network_subnet" "Grp4k8s-subnet-ml" {
 
 # 3 VM
 
-resource "hcloud_server" "Grp4control-plane-nodet-ml" {
+resource "hcloud_server" "Grp4control-plane-node-ml" {
   count = 3
 
   name = "Grp4control-plane-${count.index + 1}"
@@ -92,9 +92,9 @@ resource "hcloud_server" "Grp4control-plane-nodet-ml" {
 
 # Bind the servers to the net
 resource "hcloud_server_network" "control-plane-srv-net" {
-  count = length(hcloud_server.Grp4control-plane-nodet-ml)
+  count = length(hcloud_server.Grp4control-plane-node-ml)
 
-  server_id  = hcloud_server.Grp4control-plane-nodet-ml[count.index].id
+  server_id  = hcloud_server.Grp4control-plane-node-ml[count.index].id
   network_id = hcloud_network.Grp4k8s-net-ml.id
   ip         = "10.0.0.${count.index + 5}"
 }
@@ -102,12 +102,12 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 # Outputs
 
 output "control-plane-ips" {
-  value = hcloud_server.Grp4control-plane-nodet-ml[*].ipv4_address
+  value = hcloud_server.Grp4control-plane-node-ml[*].ipv4_address
 }
 
 output "inventory-ml" {
   value = {
-    for id, server in hcloud_server.Grp4control-plane-nodet-ml:
+    for id, server in hcloud_server.Grp4control-plane-node-ml:
     "control_plane_${id+1}" => server.ipv4_address
   }
 }
@@ -117,7 +117,7 @@ resource "local_file" "ansible_inventory" {
 
   content = templatefile("${path.module}/../CMT/inventory.tmpl", {
     servers = {
-      for id, server in hcloud_server.Grp4control-plane-nodet-ml:
+      for id, server in hcloud_server.Grp4control-plane-node-ml:
       "control_plane_${id+1}" => server.ipv4_address
     }
   })

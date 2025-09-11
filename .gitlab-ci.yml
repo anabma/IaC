@@ -50,10 +50,10 @@ tf-lint:
     # - export GITLAB_ACCESS_TOKEN=<YOUR-ACCESS-TOKEN>
     - export TF_STATE_NAME=default
     - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
-#  artifacts:
-#    paths:
-#      - main/.terraform
-#      - main/.terraform.lock.hcl
+  artifacts:
+    paths:
+      - main/.terraform
+      - main/.terraform.lock.hcl
 #    untracked: false
 #    when: on_success
 #    access: all
@@ -104,6 +104,9 @@ tf-apply:
   #  - tf-validate
 #  dependencies:
 #    - tf-init
+  artifacts:
+    paths:
+      - CMT/inventory.yaml
 
 tf-destroy:
   extends: ['.tf-init'] 
@@ -135,6 +138,8 @@ cmt:
     - chmod 600 keys/key
     - chmod 600 keys/worker_key
     - ls keys -al
+
+    - export ANSIBLE_HOST_KEY_CHECKING=False
 
     - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml
   needs:
