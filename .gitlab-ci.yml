@@ -96,9 +96,9 @@ tf-apply:
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
-    - cat CMT/inventory.yaml
+    - cat ../CMT/inventory.yaml
     - terraform apply -auto-approve
-    - cat CMT/inventory.yaml
+    - cat ../CMT/inventory.yaml
   needs:
     - tf-plan
 #    - tf-init
