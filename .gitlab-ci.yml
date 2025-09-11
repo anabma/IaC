@@ -137,6 +137,9 @@ cmt:
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
     - ls -al
+    - ls keys -al
+    - ls CMT -al
+    - ls main -al
     - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml
   needs:
     - tf-apply
