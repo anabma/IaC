@@ -1,13 +1,13 @@
 # Tell terraform to use the provider and select a version.
 terraform {
-  required_version = "1.12.2"
+  required_version = "1.13.0"
   backend "http" {
     
   }
   required_providers {
     hcloud = {
       source  = "hetznercloud/hcloud"
-      version = "~> 1.45"
+      version = "~> 1.52"
     }
     local = {
       source = "hashicorp/local"
