@@ -63,12 +63,12 @@ resource "hcloud_server" "Grp4control-plane-node-ml" {
 #  user_data = <<-EOT
 #  #cloud-config
 #  users:
-#    - name: gg
+#    - name: kia
 #      groups: users, admin
 #      sudo: ALL=(ALL) NOPASSWD:ALL
 #      shell: /bin/bash
 #      ssh_authorized_keys:
-#        - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC+VzGlZiW20EkPc7L7n6v2ZiIFwGdeEMIjB/tA6ehuJ"
+#        - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBahGUAt+upagzX0mcMZTyoXxwYpEp4QNB2zSA1nbsy"
 #    - name: ml
 #      groups: users, admin
 #      sudo: ALL=(ALL) NOPASSWD:ALL

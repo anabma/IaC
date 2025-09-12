@@ -28,3 +28,19 @@
     - name: Install and join worker
       ansible.builtin.shell:
         cmd: curl -sfL https://get.k3s.io | K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443 K3S_TOKEN={{ cluster_token }} sh -s - agent
+
+- name: install helm
+  become: true
+  hosts: control_plane_1
+  tasks:
+    - name: Download Helm
+      ansible.builtin.shell:
+        cmd: |
+        curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 
+        chmod 700 get_helm.sh
+        ./get_helm.sh
+    - name: Add chart
+      ansible.builtin.shell:
+        cmd: |
+        helm repo add bitnami https://charts.bitnami.com/bitnami 
+        helm install nginx bitnami/nginx
