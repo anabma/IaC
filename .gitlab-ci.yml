@@ -143,6 +143,6 @@ cmt:
 
     - export ANSIBLE_HOST_KEY_CHECKING=False
 
-    - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml
+    - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml -vvvv
   needs:
     - tf-apply
