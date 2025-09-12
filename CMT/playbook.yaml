@@ -35,12 +35,16 @@
   tasks:
     - name: Download Helm
       ansible.builtin.shell:
-        cmd: |
-        curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 
-        chmod 700 get_helm.sh
-        ./get_helm.sh
-    - name: Add chart
+        cmd: 
+        - curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 
+        - chmod 700 get_helm.sh
+        - ./get_helm.sh
+- name: install helm charts
+  hosts: control_plane_1
+  become: true
+  tasks:
+    - name: install nginx
       ansible.builtin.shell:
-        cmd: |
-        helm repo add bitnami https://charts.bitnami.com/bitnami 
-        helm install nginx bitnami/nginx
+        cmd: 
+        - helm repo add bitnami https://charts.bitnami.com/bitnami 
+        - helm install nginx bitnami/nginx
