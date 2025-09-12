@@ -36,12 +36,12 @@
     - name: Download Helm
       ansible.builtin.shell:
         cmd: curl -L https://get.helm.sh/helm-v3.2.4-linux-amd64.tar.gz | tar zxv -C /tmp && mv /tmp/linux-amd64/helm /usr/bin/helm && chmod +x /usr/bin/helm && rm -rf /tmp/linux-amd64
-# - name: install helm charts
-#   hosts: control_plane_1
-#   become: true
-#   tasks:
-#     - name: install nginx
-#       ansible.builtin.shell:
-#         cmd: 
-#         - helm repo add bitnami https://charts.bitnami.com/bitnami 
-#         - helm install nginx bitnami/nginx
+- name: install helm charts
+  hosts: control_plane_1
+  become: true
+  tasks:
+    - name: install nginx
+      ansible.builtin.shell:
+        cmd: 
+        - helm repo add bitnami https://charts.bitnami.com/bitnami 
+        - helm install nginx bitnami/nginx
