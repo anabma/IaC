@@ -141,6 +141,8 @@ cmt:
     - chmod 600 keys/worker_key
     - ls keys -al
 
+    - cat keys/key
+
     - export ANSIBLE_HOST_KEY_CHECKING=False
 
     - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml -vv

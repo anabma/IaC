@@ -19,7 +19,7 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     shell: /bin/bash
     ssh_authorized_keys:
-      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILBgztEZQtZZ2zEWlGyqT5nNoZI45oEZv0aXSuklhsAR root@1a217fbac5ec"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILBgztEZQtZZ2zEWlGyqT5nNoZI45oEZv0aXSuklhsAR"
   - name: kia
     groups: users, admin
     sudo: ALL=(ALL) NOPASSWD:ALL
@@ -31,7 +31,7 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     shell: /bin/bash
     ssh_authorized_keys:
-      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S anab.mohamed@chasacademy.se"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S"
   - name: grp4
     groups: users, admin
     sudo: ALL=(ALL) NOPASSWD:ALL
