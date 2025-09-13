@@ -43,5 +43,5 @@
     - name: install nginx
       ansible.builtin.shell:
         cmd: 
-        - helm repo add bitnami https://charts.bitnami.com/bitnami 
-        - helm install nginx bitnami/nginx
+        - helm repo add bitnami https://charts.bitnami.com/bitnami && helm install nginx bitnami/nginx 
+        
