@@ -13,6 +13,10 @@ terraform {
       source = "hashicorp/local"
       version = "~> 2.5"
     }
+    dns = {
+      source  = "hashicorp/dns"
+      version = "~> 3.10"  # exempel, välj senaste stabila version
+    }
   }
 }
 
@@ -34,6 +38,8 @@ variable "dns_key_secret" {
   sensitive   = true
   type        = string
 }
+
+
 
 
 
