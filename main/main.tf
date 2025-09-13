@@ -34,10 +34,10 @@ provider "hcloud" {
 }
 
 
-variable "dns_key_secret" {
-  sensitive   = true
-  type        = string
-}
+# variable "dns_key_secret" {
+#   sensitive   = true
+#   type        = string
+# }
 
 
 
