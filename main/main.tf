@@ -13,10 +13,10 @@ terraform {
       source = "hashicorp/local"
       version = "~> 2.5"
     }
-    dns = {
-      source  = "hashicorp/dns"
-      version = "~> 3.10"  # exempel, välj senaste stabila version
-    }
+    # dns = {
+    #   source  = "hashicorp/dns"
+    #   version = "~> 3.10"  # exempel, välj senaste stabila version
+    # }
   }
 }
 
@@ -114,32 +114,43 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 }
 
 
-provider "dns" {
-  update {
-    server        = hcloud_server.Grp4control-plane-node-ml[0].ipv4_address
-    key_name      = "example.com."
-    key_algorithm = "hmac-md5"
-    key_secret    = var.dns_key_secret
-  }
+# provider "dns" {
+#   update {
+#     server        = hcloud_server.Grp4control-plane-node-ml[0].ipv4_address
+#     key_name      = "example.com."
+#     key_algorithm = "hmac-md5"
+#     key_secret    = var.dns_key_secret
+#   }
+# }
+
+
+# # Dynamiska A-records (IPv4)
+# resource "dns_a_record_set" "www" {
+#   zone      = "example.com."
+#   name      = "www"
+#   addresses = [for s in hcloud_server.Grp4control-plane-node-ml : s.ipv4_address]
+#   ttl       = 300
+# }
+
+# # Dynamiska AAAA-records (IPv6)
+# resource "dns_aaaa_record_set" "www" {
+#   zone      = "example.com."
+#   name      = "www"
+#   addresses = [for s in hcloud_server.Grp4control-plane-node-ml : s.ipv6_address]
+#   ttl       = 300
+# }
+
+resource "hcloud_server" "node1" {
+  name        = "node1"
+  image       = "debian-11"
+  server_type = "cx22"
 }
 
-
-# Dynamiska A-records (IPv4)
-resource "dns_a_record_set" "www" {
-  zone      = "example.com."
-  name      = "www"
-  addresses = [for s in hcloud_server.Grp4control-plane-node-ml : s.ipv4_address]
-  ttl       = 300
+resource "hcloud_rdns" "master" {
+  server_id  = hcloud_server.node1.id
+  ip_address = hcloud_server.node1.ipv4_address
+  dns_ptr    = "example.com"
 }
-
-# Dynamiska AAAA-records (IPv6)
-resource "dns_aaaa_record_set" "www" {
-  zone      = "example.com."
-  name      = "www"
-  addresses = [for s in hcloud_server.Grp4control-plane-node-ml : s.ipv6_address]
-  ttl       = 300
-}
-
 
 # Outputs
 
