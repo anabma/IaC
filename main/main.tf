@@ -29,6 +29,14 @@ provider "hcloud" {
   token = var.hcloud_token
 }
 
+
+variable "dns_key_secret" {
+  sensitive   = true
+  type        = string
+}
+
+
+
 #=======================================================
 #           INFRA
 #=======================================================
@@ -98,6 +106,34 @@ resource "hcloud_server_network" "control-plane-srv-net" {
   network_id = hcloud_network.Grp4k8s-net-ml.id
   ip         = "10.0.0.${count.index + 5}"
 }
+
+
+provider "dns" {
+  update {
+    server        = hcloud_server.Grp4control-plane-node-ml[0].ipv4_address
+    key_name      = "example.com."
+    key_algorithm = "hmac-md5"
+    key_secret    = var.dns_key_secret
+  }
+}
+
+
+# Dynamiska A-records (IPv4)
+resource "dns_a_record_set" "www" {
+  zone      = "example.com."
+  name      = "www"
+  addresses = [for s in hcloud_server.Grp4control-plane-node-ml : s.ipv4_address]
+  ttl       = 300
+}
+
+# Dynamiska AAAA-records (IPv6)
+resource "dns_aaaa_record_set" "www" {
+  zone      = "example.com."
+  name      = "www"
+  addresses = [for s in hcloud_server.Grp4control-plane-node-ml : s.ipv6_address]
+  ttl       = 300
+}
+
 
 # Outputs
 
