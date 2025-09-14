@@ -111,15 +111,16 @@ resource "hetznerdns_record" "control-plane-node-ml" {
   zone_id   = data.hetznerdns_zone.chas-lab-dev-grp4.id
 }
 
-resource "hetznerdns" "worker-node-ml" {
 
-  name      = "*.${var.cluster_name}.k8s"
-  type      = "A"
-  ttl       = 300
-  value     = var.worker_node_public_ip
-  zone_id   = data.hetznerdns_zone.chas-lab-dev-grp4.id
+resource "hetznerdns_record" "worker_node" {
+  zone_id = data.hetznerdns_zone.chas-lab-dev-grp4.id
+
+  # Exempel: *.ml-cluster.k8s.chas-lab.dev
+  name    = "*.${var.cluster_name}.k8s"
+  type    = "A"
+  value   = var.worker_node_public_ip
+  ttl     = 300
 }
-
 
 
 # Outputs
