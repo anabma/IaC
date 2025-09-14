@@ -117,7 +117,7 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 # data "hetznerdns_zone" "chas-lab-dev-grp4" {
 #   name = "grupp4doe24-chas-lab.dev"
 # }
-resource "technitium_dns_record" "control_plane_nodes" {
+resource "technitium_record" "control_plane_nodes" {
   count      = 3
   domain     = "control-plane-node-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
   type       = "A"
@@ -126,7 +126,7 @@ resource "technitium_dns_record" "control_plane_nodes" {
 }
 
 
-resource "technitium_dns_record" "worker_nodes" {
+resource "technitium_record" "worker_nodes" {
   domain     = "*.${var.cluster_name}.ns1.chas-lab.dev"
   type       = "A"
   ttl        = 300
