@@ -13,10 +13,10 @@ terraform {
       source = "hashicorp/local"
       version = "~> 2.5"
     }
-    # dns = {
-    #   source  = "hashicorp/dns"
-    #   version = "~> 3.10"  # exempel, välj senaste stabila version
-    # }
+    hetznerdns = {
+      source  = "timohirt/hetznerdns"
+      version = "2.2.0"  # exempel, välj senaste stabila version
+    }
   }
 }
 
@@ -28,16 +28,24 @@ variable "hcloud_token" {
   type        = string
 }
 
+variable "cluster_name" {
+  type        = string
+  default     = "ml-cluster"
+  
+}
+
+variable "worker_node_public_ip" {
+  type        = string
+  
+}
+
 # Configure the Hetzner Cloud Provider
 provider "hcloud" {
   token = var.hcloud_token
 }
 
 
-# variable "dns_key_secret" {
-#   sensitive   = true
-#   type        = string
-# }
+
 
 
 
@@ -74,34 +82,7 @@ resource "hcloud_server" "Grp4control-plane-node-ml" {
   location = "hel1"
   keep_disk = "true"
   user_data = file("cloud-init.yaml")
-#  user_data = <<-EOT
-#  #cloud-config
-#  users:
-#    - name: kia
-#      groups: users, admin
-#      sudo: ALL=(ALL) NOPASSWD:ALL
-#      shell: /bin/bash
-#      ssh_authorized_keys:
-#        - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBahGUAt+upagzX0mcMZTyoXxwYpEp4QNB2zSA1nbsy"
-#    - name: ml
-#      groups: users, admin
-#      sudo: ALL=(ALL) NOPASSWD:ALL
-#      shell: /bin/bash
-#      ssh_authorized_keys:
-#        - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAMaLmf++pvom5veHYUrClZGHQel55LMm5xnD49uCoJe root@566cc736987f"
-#  write_files:
-#    - content: |
-#        AllowUsers gg ml
-#        PermitRootLogin no
-#        PasswordAuthentication no
-#        Port 6622
-#      path: /etc/ssh/sshd_config.d/90-cloud-init.conf
-#  power_state:
-#    mode: reboot
-#    message: "Rebooting to apply SSH configuration changes."
-#    timeout: 30
-#    condition: True
-#  EOT
+
 }
 
 # Bind the servers to the net
@@ -114,43 +95,32 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 }
 
 
-# provider "dns" {
-#   update {
-#     server        = hcloud_server.Grp4control-plane-node-ml[0].ipv4_address
-#     key_name      = "example.com."
-#     key_algorithm = "hmac-md5"
-#     key_secret    = var.dns_key_secret
-#   }
-# }
 
 
-# # Dynamiska A-records (IPv4)
-# resource "dns_a_record_set" "www" {
-#   zone      = "example.com."
-#   name      = "www"
-#   addresses = [for s in hcloud_server.Grp4control-plane-node-ml : s.ipv4_address]
-#   ttl       = 300
-# }
+# Dynamiska A-records (IPv4)
+data "hetznerdns_zone" "chas-lab-dev-grp4" {
+  name = "chas-lab.dev"
+}
+resource "hetznerdns_record" "control-plane-node-ml" {
+  count     = 3
 
-# # Dynamiska AAAA-records (IPv6)
-# resource "dns_aaaa_record_set" "www" {
-#   zone      = "example.com."
-#   name      = "www"
-#   addresses = [for s in hcloud_server.Grp4control-plane-node-ml : s.ipv6_address]
-#   ttl       = 300
-# }
-
-resource "hcloud_server" "node1" {
-  name        = "node1"
-  image       = "debian-11"
-  server_type = "cx22"
+  name      = "control-plane-node-ml-${count.index + 1}.${var.cluster_name}.k8s"
+  type      = "A"
+  ttl       = 300
+  value     = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
+  zone_id   = data.hetznerdns_zone.chas-lab-dev-grp4.id
 }
 
-resource "hcloud_rdns" "master" {
-  server_id  = hcloud_server.node1.id
-  ip_address = hcloud_server.node1.ipv4_address
-  dns_ptr    = "example.com"
+resource "hetznerdns" "worker-node-ml" {
+
+  name      = "*.${var.cluster_name}.k8s"
+  type      = "A"
+  ttl       = 300
+  value     = var.worker_node_public_ip
+  zone_id   = data.hetznerdns_zone.chas-lab-dev-grp4.id
 }
+
+
 
 # Outputs
 
