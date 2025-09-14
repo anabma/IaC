@@ -107,11 +107,11 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 }
 
 
-provider "technitium" {
-  host     = "http://localhost:5380"
-  username = "admin"
-  password = "password"
-}
+# provider "technitium" {
+#   host     = "http://localhost:5380"
+#   username = "admin"
+#   password = "password"
+# }
 
 # Dynamiska A-records (IPv4)
 # data "hetznerdns_zone" "chas-lab-dev-grp4" {
