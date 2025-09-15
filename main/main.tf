@@ -19,7 +19,7 @@ terraform {
     }
     technitium = {
       # tflint-ignore: provider-version
-      source = "registry.terraform.io/kenske/technitium-dns"
+      source = "registry.terraform.io/kenske/technitium"
       
       
       
