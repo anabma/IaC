@@ -20,11 +20,11 @@ terraform {
     technitium = {
       # tflint-ignore: provider-version
       source = "registry.terraform.io/kenske/technitium"
-      version = ">= 0.0.0"
-      
-      
-      
+      version = ">= 0.0.0" 
     }
+    # technitium-dns = {
+    #   source = "registry.terraform.io/group4/technitium-dns"
+    # }
   }
 }
 
@@ -59,14 +59,30 @@ provider "hcloud" {
 }
 
 provider "technitium" {
-  host = "http://ns1.chas-lab.dev"
+  host = "http://group-4.ns1.chas-lab.dev"
   token = var.technitium_token
 }
 
+# provider "technitium-dns" {}
 
 
-
-
+# locals {
+#   records = {
+#     "srv" = {
+#       type     = "A",
+#       domain   = "ns1.chas-lab.dev",
+#       priority = 10,
+#       weight   = 5,
+#       port     = 443,
+#       target   = "group-4.ns1.chas-lab.dev",
+#     },
+#     "txt" = {
+#       type   = "TXT",
+#       domain = "verification.mydomain.com",
+#       text   = "sample-verification-string",
+#     },
+#   }
+# }
 
 #=======================================================
 #           INFRA
@@ -122,11 +138,11 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 # data "hetznerdns_zone" "chas-lab-dev-grp4" {
 #   name = "grupp4doe24-chas-lab.dev"
 # }
-resource "technitium_dns_zone" "dns_zone" {
-  name                       = "ns1.chas-lab.dev"
-  type                       = "Primary"
-  use_soa_serial_date_scheme = true
-}
+# resource "technitium_dns_zone" "dns_zone" {
+#   name                       = "ns1.chas-lab.dev"
+#   type                       = "Primary"
+#   use_soa_serial_date_scheme = true
+# }
 
 resource "technitium_dns_zone_record" "control_plane_dns" {
   count      = 3
@@ -134,7 +150,7 @@ resource "technitium_dns_zone_record" "control_plane_dns" {
   type       = "A"
   ttl        = 300
   ip_address = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
-  
+
   
 }
 
@@ -147,6 +163,18 @@ resource "technitium_dns_zone_record" "worker_dns" {
   
 }
 
+
+# resource "technitium_record" "multiple_records" {
+#   for_each = local.records
+#   domain   = each.value.domain
+#   type     = each.value.type
+#   ttl      = lookup(each.value, "ttl", 3600)
+#   priority = lookup(each.value, "priority", null)
+#   weight   = lookup(each.value, "weight", null)
+#   port     = lookup(each.value, "port", null)
+#   target   = lookup(each.value, "target", null)
+#   text     = lookup(each.value, "text", null)
+# }
 
 # Outputs
 
