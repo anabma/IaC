@@ -37,16 +37,16 @@ variable "hcloud_token" {
   type        = string
 }
 
-variable "cluster_name" {
-  type        = string
-  default     = "group-4"
+# variable "cluster_name" {
+#   type        = string
+#   default     = "group-4"
   
-}
+# }
 
-variable "worker_node_public_ip" {
-  type        = string
+# variable "worker_node_public_ip" {
+#   type        = string
   
-}
+# }
 
 variable "technitium_token" {
   type        = string
