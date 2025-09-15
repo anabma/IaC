@@ -39,7 +39,7 @@ variable "hcloud_token" {
 
 variable "cluster_name" {
   type        = string
-  default     = "ml-cluster"
+  default     = "group-4"
   
 }
 
@@ -129,11 +129,6 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 
 
 
-
-# Dynamiska A-records (IPv4)
-# data "hetznerdns_zone" "chas-lab-dev-grp4" {
-#   name = "grupp4doe24-chas-lab.dev"
-# }
 
 
 # resource "technitium_dns_zone" "dns_zone" {
