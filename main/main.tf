@@ -18,8 +18,9 @@ terraform {
       version = "2.2.0"  # exempel, välj senaste stabila version
     }
     technitium = {
-      source = "registry.terraform.io/kenske/technitium-dns"
       # tflint-ignore: provider-version
+      source = "registry.terraform.io/kenske/technitium-dns"
+      
       
       
     }
