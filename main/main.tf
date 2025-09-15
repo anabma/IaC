@@ -20,6 +20,7 @@ terraform {
     technitium = {
       # tflint-ignore: provider-version
       source = "registry.terraform.io/kenske/technitium"
+      version = ">= 0.0.0"
       
       
       
