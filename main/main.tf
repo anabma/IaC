@@ -28,7 +28,7 @@ terraform {
   }
 }
 
-provider "technitium-dns" {}
+
 
 # Set the variable value in *.tfvars file
 # or using the -var="hcloud_token=..." CLI option
