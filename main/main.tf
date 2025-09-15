@@ -137,13 +137,25 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 #   use_soa_serial_date_scheme = true
 # }
 
+# resource "technitium_dns_zone_record" "control_plane_dns" {
+#   count      = 3
+#   domain     = "Grp4control-plane-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
+#   type       = "A"
+#   ttl        = 300
+#   ip_address = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
+#   zone       = "ns1.chas-lab.dev"
+
+# }
+
 resource "technitium_dns_zone_record" "control_plane_dns" {
-  count      = 3
-  domain     = "Grp4control-plane-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
-  type       = "A"
-  ttl        = 300
-  ip_address = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
-  zone       = "ns1.chas-lab.dev"
+  zone     = "ns1.chas-lab.dev"
+  domain   = "group-4.ns1.chas-lab.dev"
+  type     = "A"
+#  cname    = "ns1.chas-lab.dev"
+  comments = "CNAME Version"
+  ttl      = "300"
+
+#  depends_on = [technitium_dns_zone.example]
 
 }
 

@@ -82,7 +82,7 @@ tf-plan:
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
-    - terraform plan -out
+    - terraform plan 
   needs:
 #    - tf-init
     - tf-lint
