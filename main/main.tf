@@ -59,7 +59,7 @@ provider "hcloud" {
 }
 
 provider "technitium" {
-  host = "http://ns1.chas-lab.dev:5380"
+  host = "http://group-4.ns1.chas-lab.dev:5380"
   token = var.technitium_token
 }
 
