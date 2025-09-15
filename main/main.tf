@@ -143,6 +143,7 @@ resource "technitium_dns_zone_record" "control_plane_dns" {
   type       = "A"
   ttl        = 300
   ip_address = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
+  zone       = "ns1.chas-lab.dev"
 
 }
 
@@ -152,6 +153,7 @@ resource "technitium_dns_zone_record" "worker_dns" {
   type       = "A"
   ttl        = 300
   ip_address = var.worker_node_public_ip
+  zone       = "ns1.chas-lab.dev"
   
 }
 
