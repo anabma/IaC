@@ -17,11 +17,11 @@ terraform {
       source  = "timohirt/hetznerdns"
       version = "2.2.0"  # exempel, välj senaste stabila version
     }
-    # technitium = {
-    #   # tflint-ignore: provider-version
-    #   source = "registry.terraform.io/kenske/technitium"
-    #   version = ">= 0.0.0" 
-    # }
+    technitium = {
+      # tflint-ignore: provider-version
+      source = "registry.terraform.io/kenske/technitium"
+      version = ">= 0.0.0" 
+    }
     technitium-dns = {
       source = "registry.terraform.io/group4/technitium-dns"
       version = ">= 0.0.0"
