@@ -88,23 +88,7 @@ locals {
     "control_plane-3" = {
       domain = "control-plane-3.group-4.doe24.chas-lab.dev"
       type = "A"
-      value = hcloud_server.Grp4control-plane-node-ml[2].ipv4_addressPlan: 1 to add, 0 to change, 0 to destroy.
-╷
-│ Error: Missing required argument
-│ 
-│ The argument "url" is required, but was not set.
-╵
-╷
-│ Error: Invalid provider configuration
-│ 
-│ Provider "registry.terraform.io/kevynb/technitium" requires explicit
-│ configuration. Add a provider block to the root module and configure the
-│ provider's required arguments as described in the provider documentation.
-│ 
-╵
-Releasing state lock. This may take a few moments...
-Cleaning up project directory and file based variables 00:00
-ERROR: Job failed: exit code 1
+      value = hcloud_server.Grp4control-plane-node-ml[2].ipv4_address
     },
     "worker-node-1" = {
       domain = "worker-node-1.group-4.doe24.chas-lab.dev"
