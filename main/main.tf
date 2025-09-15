@@ -53,10 +53,10 @@ variable "hcloud_token" {
   
 # }
 
-variable "technitium_token" {
-  type        = string
-  sensitive   = true
-}
+# variable "technitium_token" {
+#   type        = string
+#   sensitive   = true
+# }
 
 # Configure the Hetzner Cloud Provider
 provider "hcloud" {
@@ -68,7 +68,7 @@ provider "hcloud" {
 #   token = var.technitium_token
 # }
 
-provider "technitium-dns" {}
+# provider "technitium-dns" {}
 
 
 
