@@ -123,7 +123,7 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 #   name = "grupp4doe24-chas-lab.dev"
 # }
 resource "technitium_dns_zone_record" "control_plane_dns" {
-  #count      = 3
+  count      = 3
   domain     = "control-plane-node-ml-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
   type       = "A"
   ttl        = 300
