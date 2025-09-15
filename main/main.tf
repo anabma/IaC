@@ -64,7 +64,7 @@ provider "technitium" {
   token = var.technitium_token
 }
 
-# provider "technitium-dns" {}
+provider "technitium-dns" {}
 
 
 
