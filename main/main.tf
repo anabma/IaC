@@ -122,14 +122,19 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 # data "hetznerdns_zone" "chas-lab-dev-grp4" {
 #   name = "grupp4doe24-chas-lab.dev"
 # }
-
+resource "technitium_dns_zone" "dns_zone" {
+  name                       = "ns1.chas-lab.dev"
+  type                       = "Primary"
+  use_soa_serial_date_scheme = true
+}
 
 resource "technitium_dns_zone_record" "control_plane_dns" {
   count      = 3
-  domain     = "control-plane-node-ml-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
+  domain     = "Grp4control-plane-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
   type       = "A"
   ttl        = 300
   ip_address = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
+  
   
 }
 
