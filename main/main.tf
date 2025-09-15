@@ -24,6 +24,7 @@ terraform {
     # }
     technitium-dns = {
       source = "registry.terraform.io/group4/technitium-dns"
+      version = ">= 0.0.0"
     }
   }
 }
