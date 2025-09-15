@@ -17,13 +17,14 @@ terraform {
       source  = "timohirt/hetznerdns"
       version = "2.2.0"  # exempel, välj senaste stabila version
     }
-    technitium = {
-      source = "registry.terraform.io/kenske/technitium"
-      version = "~> 0.2.1"
+    technitium-dns = {
+      source = "registry.terraform.io/kenske/technitium-dns"
+      
     }
   }
 }
 
+provider "technitium-dns" {}
 
 # Set the variable value in *.tfvars file
 # or using the -var="hcloud_token=..." CLI option
@@ -117,16 +118,16 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 # data "hetznerdns_zone" "chas-lab-dev-grp4" {
 #   name = "grupp4doe24-chas-lab.dev"
 # }
-resource "technitium_record" "control_plane_nodes" {
-  count      = 3
-  domain     = "control-plane-node-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
+resource "technitium_dns_zone_record" "control_plane_dns" {
+  #count      = 3
+  domain     = "control-plane-node-ml-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
   type       = "A"
   ttl        = 300
   ip_address = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
 }
 
 
-resource "technitium_record" "worker_nodes" {
+resource "technitium_dns_zone_record" "worker_dns" {
   domain     = "*.${var.cluster_name}.ns1.chas-lab.dev"
   type       = "A"
   ttl        = 300
