@@ -64,7 +64,7 @@ provider "hcloud" {
 }
 
 provider "technitium" {
-  host = "http://ns1.chas-lab.dev"
+  url = "http://ns1.chas-lab.dev"
   token = var.technitium_token
 }
 
