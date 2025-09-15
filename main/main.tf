@@ -66,23 +66,32 @@ provider "technitium" {
 # provider "technitium-dns" {}
 
 
-# locals {
-#   records = {
-#     "srv" = {
-#       type     = "A",
-#       domain   = "ns1.chas-lab.dev",
-#       priority = 10,
-#       weight   = 5,
-#       port     = 443,
-#       target   = "group-4.ns1.chas-lab.dev",
-#     },
-#     "txt" = {
-#       type   = "TXT",
-#       domain = "verification.mydomain.com",
-#       text   = "sample-verification-string",
-#     },
-#   }
-# }
+
+
+locals {
+  dns_records = {
+    "control_plane-1" = {
+      domain = "control-plane-1.group-4.doe24.chas-lab.dev"
+      type = "A"
+      value = hcloud_server.Grp4control-plane-node-ml[0].ipv4_address
+    },
+    "control_plane-2" = {
+      domain = "control-plane-2.group-4.doe24.chas-lab.dev"
+      type = "A"
+      value = hcloud_server.Grp4control-plane-node-ml[1].ipv4_address
+    },
+    "control_plane-3" = {
+      domain = "control-plane-3.group-4.doe24.chas-lab.dev"
+      type = "A"
+      value = hcloud_server.Grp4control-plane-node-ml[2].ipv4_address
+    },
+    "worker-node-1" = {
+      domain = "worker-node-1.group-4.doe24.chas-lab.dev"
+      type = "A"
+      value = "23.88.73.167"
+    }
+  }
+}
 
 #=======================================================
 #           INFRA
@@ -147,27 +156,27 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 
 # }
 
-resource "technitium_dns_zone_record" "control_plane_dns" {
-  zone     = "ns1.chas-lab.dev"
-  domain   = "group-4.ns1.chas-lab.dev"
-  type     = "A"
-#  cname    = "ns1.chas-lab.dev"
-  comments = "CNAME Version"
-  ttl      = "300"
+# resource "technitium_dns_zone_record" "control_plane_dns" {
+#   zone     = "ns1.chas-lab.dev"
+#   domain   = "group-4.ns1.chas-lab.dev"
+#   type     = "A"
+# #  cname    = "ns1.chas-lab.dev"
+#   comments = "CNAME Version"
+#   ttl      = "300"
 
-#  depends_on = [technitium_dns_zone.example]
+# #  depends_on = [technitium_dns_zone.example]
 
-}
+# }
 
 
-resource "technitium_dns_zone_record" "worker_dns" {
-  domain     = "*.${var.cluster_name}.ns1.chas-lab.dev"
-  type       = "A"
-  ttl        = 300
-  ip_address = var.worker_node_public_ip
-  zone       = "ns1.chas-lab.dev"
-  
-}
+#resource "technitium_dns_zone_record" "worker_dns" {
+#  domain     = "*.${var.cluster_name}.ns1.chas-lab.dev"
+#  type       = "A"
+#  ttl        = 300
+#  ip_address = var.worker_node_public_ip
+#  zone       = "ns1.chas-lab.dev"
+#  
+#}
 
 
 # resource "technitium_record" "multiple_records" {
@@ -181,6 +190,16 @@ resource "technitium_dns_zone_record" "worker_dns" {
 #   target   = lookup(each.value, "target", null)
 #   text     = lookup(each.value, "text", null)
 # }
+
+resource "technitium_record" "dns_record" {
+  
+  for_each = local.dns_records
+  domain = each.value.domain
+  type = each.value.type
+  value = each.value.value
+
+  ttl = 300
+}
 
 # Outputs
 
