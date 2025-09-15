@@ -59,7 +59,7 @@ provider "hcloud" {
 }
 
 provider "technitium" {
-  host = "http://group-4.ns1.chas-lab.dev"
+  host = "http://ns1.chas-lab.dev"
   token = var.technitium_token
 }
 
@@ -128,16 +128,14 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 }
 
 
-# provider "technitium" {
-#   host     = "http://localhost:5380"
-#   username = "admin"
-#   password = "password"
-# }
+
 
 # Dynamiska A-records (IPv4)
 # data "hetznerdns_zone" "chas-lab-dev-grp4" {
 #   name = "grupp4doe24-chas-lab.dev"
 # }
+
+
 # resource "technitium_dns_zone" "dns_zone" {
 #   name                       = "ns1.chas-lab.dev"
 #   type                       = "Primary"
@@ -151,7 +149,6 @@ resource "technitium_dns_zone_record" "control_plane_dns" {
   ttl        = 300
   ip_address = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
 
-  
 }
 
 
