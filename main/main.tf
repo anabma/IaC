@@ -21,19 +21,8 @@ terraform {
       source = "kevynb/technitium"
       version = ">=0.2.0"
     }
-    # technitium = {
-    #   # tflint-ignore: provider-version
-    #   source = "registry.terraform.io/kenske/technitium"
-    #   version = ">= 0.0.0" 
-    # }
-    #technitium-dns = {
-    #  source = "registry.terraform.io/group-4/technitium-dns"
-    #  version = ">= 0.0.0"
-    #}
   }
 }
-
-
 
 # Set the variable value in *.tfvars file
 # or using the -var="hcloud_token=..." CLI option
@@ -41,17 +30,6 @@ variable "hcloud_token" {
   sensitive   = true
   type        = string
 }
-
-# variable "cluster_name" {
-#   type        = string
-#   default     = "group-4"
-  
-# }
-
-# variable "worker_node_public_ip" {
-#   type        = string
-  
-# }
 
 variable "technitium_token" {
   type        = string
@@ -68,13 +46,9 @@ provider "technitium" {
   token = var.technitium_token
 }
 
-# provider "technitium-dns" {}
-
-
-
-
 locals {
-  dns_records = {
+  dns_records_disable = {}
+  dns_records_enable = {
     "control_plane-1" = {
       domain = "control-plane-1.group-4.doe24.chas-lab.dev"
       type = "A"
@@ -103,14 +77,12 @@ locals {
 #=======================================================
 
 # 1 cloud network
-
 resource "hcloud_network" "Grp4k8s-net-ml" {
   name     = "Grp4k8s-net-ml"
   ip_range = "10.0.0.0/8"
 }
 
 # 1 subnet
-
 resource "hcloud_network_subnet" "Grp4k8s-subnet-ml" {
   network_id   = hcloud_network.Grp4k8s-net-ml.id
   type         = "cloud"
@@ -119,7 +91,6 @@ resource "hcloud_network_subnet" "Grp4k8s-subnet-ml" {
 }
 
 # 3 VM
-
 resource "hcloud_server" "Grp4control-plane-node-ml" {
   count = 3
 
@@ -141,64 +112,9 @@ resource "hcloud_server_network" "control-plane-srv-net" {
   ip         = "10.0.0.${count.index + 5}"
 }
 
-
-
-
-
-# resource "technitium_dns_zone" "dns_zone" {
-#   name                       = "ns1.chas-lab.dev"
-#   type                       = "Primary"
-#   use_soa_serial_date_scheme = true
-# }
-
-# resource "technitium_dns_zone_record" "control_plane_dns" {
-#   count      = 3
-#   domain     = "Grp4control-plane-${count.index + 1}.${var.cluster_name}.ns1.chas-lab.dev"
-#   type       = "A"
-#   ttl        = 300
-#   ip_address = hcloud_server.Grp4control-plane-node-ml[count.index].ipv4_address
-#   zone       = "ns1.chas-lab.dev"
-
-# }
-
-# resource "technitium_dns_zone_record" "control_plane_dns" {
-#   zone     = "ns1.chas-lab.dev"
-#   domain   = "group-4.ns1.chas-lab.dev"
-#   type     = "A"
-# #  cname    = "ns1.chas-lab.dev"
-#   comments = "CNAME Version"
-#   ttl      = "300"
-
-# #  depends_on = [technitium_dns_zone.example]
-
-# }
-
-
-#resource "technitium_dns_zone_record" "worker_dns" {
-#  domain     = "*.${var.cluster_name}.ns1.chas-lab.dev"
-#  type       = "A"
-#  ttl        = 300
-#  ip_address = var.worker_node_public_ip
-#  zone       = "ns1.chas-lab.dev"
-#  
-#}
-
-
-# resource "technitium_record" "multiple_records" {
-#   for_each = local.records
-#   domain   = each.value.domain
-#   type     = each.value.type
-#   ttl      = lookup(each.value, "ttl", 3600)
-#   priority = lookup(each.value, "priority", null)
-#   weight   = lookup(each.value, "weight", null)
-#   port     = lookup(each.value, "port", null)
-#   target   = lookup(each.value, "target", null)
-#   text     = lookup(each.value, "text", null)
-# }
-
 resource "technitium_record" "dns_record" {
   
-  for_each = local.dns_records
+  for_each = local.dns_records_enable
   domain = each.value.domain
   type = each.value.type
   value = each.value.value
@@ -207,7 +123,6 @@ resource "technitium_record" "dns_record" {
 }
 
 # Outputs
-
 output "control-plane-ips" {
   value = hcloud_server.Grp4control-plane-node-ml[*].ipv4_address
 }
