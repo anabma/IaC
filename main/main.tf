@@ -114,11 +114,23 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 resource "technitium_record" "dns_record" {
   
   for_each = local.dns_records
-  domain = each.value.domain
-  type = each.value.type
-  value = each.value.value
+    loop = try({
+      domain = each.value.domain
+      type = each.value.type
+      value = each.value.value
+      ttl = 300
+    }, {})
+}
 
-  ttl = 300
+resource "local_file" "ansible_inventory" {
+  filename = "${path.module}/../CMT/inventory.yaml"
+
+  content = templatefile("${path.module}/../CMT/inventory.tmpl", {
+    servers = {
+      for id, server in hcloud_server.Grp4control-plane-node:
+      "control_plane_${id+1}" => server.ipv4_address
+    }
+  })
 }
 
 # Outputs
@@ -133,13 +145,6 @@ output "inventory" {
   }
 }
 
-resource "local_file" "ansible_inventory" {
-  filename = "${path.module}/../CMT/inventory.yaml"
-
-  content = templatefile("${path.module}/../CMT/inventory.tmpl", {
-    servers = {
-      for id, server in hcloud_server.Grp4control-plane-node:
-      "control_plane_${id+1}" => server.ipv4_address
-    }
-  })
+output "dns_records_domains" {
+  value = technitium_record.dns_record[*].domain
 }
