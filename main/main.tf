@@ -47,8 +47,7 @@ provider "technitium" {
 }
 
 locals {
-  dns_records_disable = {}
-  dns_records_enable = {
+  dns_records = {
     "control_plane-1" = {
       domain = "control-plane-1.group-4.doe24.chas-lab.dev"
       type = "A"
@@ -114,7 +113,7 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 
 resource "technitium_record" "dns_record" {
   
-  for_each = local.dns_records_enable
+  for_each = local.dns_records
   domain = each.value.domain
   type = each.value.type
   value = each.value.value
