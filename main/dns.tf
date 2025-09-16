@@ -1,14 +1,5 @@
 terraform {
   required_version = "1.12.2"
-  backend "http" {
-    
-  }
-  required_providers {
-    technitium = {
-      source = "kevynb/technitium"
-      version = ">=0.2.0"
-    }
-  }
 }
 
 ### VARIABLES ###
