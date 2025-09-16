@@ -142,7 +142,3 @@ output "inventory" {
     "control_plane_${id+1}" => server.ipv4_address
   }
 }
-
-output "dns_records_domains" {
-  value = technitium_record.dns_record[*].domain
-}
