@@ -113,13 +113,11 @@ resource "hcloud_server_network" "control-plane-srv-net" {
 
 resource "technitium_record" "dns_record" {
   
-  for_each = local.dns_records
-    loop = try({
-      domain = each.value.domain
-      type = each.value.type
-      value = each.value.value
-      ttl = 300
-    }, {})
+  for_each = try(local.dns_records, {})
+    domain = each.value.domain
+    type = each.value.type
+    value = each.value.value
+    ttl = 300
 }
 
 resource "local_file" "ansible_inventory" {
