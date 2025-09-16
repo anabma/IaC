@@ -52,17 +52,17 @@ locals {
     "control_plane-1" = {
       domain = "control-plane-1.group-4.doe24.chas-lab.dev"
       type = "A"
-      value = hcloud_server.Grp4control-plane-node-ml[0].ipv4_address
+      value = hcloud_server.Grp4control-plane-node[0].ipv4_address
     },
     "control_plane-2" = {
       domain = "control-plane-2.group-4.doe24.chas-lab.dev"
       type = "A"
-      value = hcloud_server.Grp4control-plane-node-ml[1].ipv4_address
+      value = hcloud_server.Grp4control-plane-node[1].ipv4_address
     },
     "control_plane-3" = {
       domain = "control-plane-3.group-4.doe24.chas-lab.dev"
       type = "A"
-      value = hcloud_server.Grp4control-plane-node-ml[2].ipv4_address
+      value = hcloud_server.Grp4control-plane-node[2].ipv4_address
     },
     "worker-node-1" = {
       domain = "worker-node-1.group-4.doe24.chas-lab.dev"
@@ -77,21 +77,21 @@ locals {
 #=======================================================
 
 # 1 cloud network
-resource "hcloud_network" "Grp4k8s-net-ml" {
-  name     = "Grp4k8s-net-ml"
+resource "hcloud_network" "Grp4k8s-net" {
+  name     = "Grp4k8s-net"
   ip_range = "10.0.0.0/8"
 }
 
 # 1 subnet
-resource "hcloud_network_subnet" "Grp4k8s-subnet-ml" {
-  network_id   = hcloud_network.Grp4k8s-net-ml.id
+resource "hcloud_network_subnet" "Grp4k8s-subnet" {
+  network_id   = hcloud_network.Grp4k8s-net.id
   type         = "cloud"
   network_zone = "eu-central"
   ip_range     = "10.0.0.0/16"
 }
 
 # 3 VM
-resource "hcloud_server" "Grp4control-plane-node-ml" {
+resource "hcloud_server" "Grp4control-plane-node" {
   count = 3
 
   name = "Grp4control-plane-${count.index + 1}"
@@ -105,10 +105,10 @@ resource "hcloud_server" "Grp4control-plane-node-ml" {
 
 # Bind the servers to the net
 resource "hcloud_server_network" "control-plane-srv-net" {
-  count = length(hcloud_server.Grp4control-plane-node-ml)
+  count = length(hcloud_server.Grp4control-plane-node)
 
-  server_id  = hcloud_server.Grp4control-plane-node-ml[count.index].id
-  network_id = hcloud_network.Grp4k8s-net-ml.id
+  server_id  = hcloud_server.Grp4control-plane-node[count.index].id
+  network_id = hcloud_network.Grp4k8s-net.id
   ip         = "10.0.0.${count.index + 5}"
 }
 
@@ -124,12 +124,12 @@ resource "technitium_record" "dns_record" {
 
 # Outputs
 output "control-plane-ips" {
-  value = hcloud_server.Grp4control-plane-node-ml[*].ipv4_address
+  value = hcloud_server.Grp4control-plane-node[*].ipv4_address
 }
 
-output "inventory-ml" {
+output "inventory" {
   value = {
-    for id, server in hcloud_server.Grp4control-plane-node-ml:
+    for id, server in hcloud_server.Grp4control-plane-node:
     "control_plane_${id+1}" => server.ipv4_address
   }
 }
@@ -139,7 +139,7 @@ resource "local_file" "ansible_inventory" {
 
   content = templatefile("${path.module}/../CMT/inventory.tmpl", {
     servers = {
-      for id, server in hcloud_server.Grp4control-plane-node-ml:
+      for id, server in hcloud_server.Grp4control-plane-node:
       "control_plane_${id+1}" => server.ipv4_address
     }
   })
