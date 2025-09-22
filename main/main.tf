@@ -111,22 +111,26 @@ resource "hcloud_server_network" "control-plane-srv-net" {
   ip         = "10.0.0.${count.index + 5}"
 }
 
-resource "technitium_record" "worker-node-dns" {
-  domain = "worker-node-1.group-4.doe24.chas-lab.dev"
-  type = "A"
-  value = "23.88.73.167"
-  ttl = 300
-}
-
-resource "technitium_record" "control-plane-dns" {
-  
-  for_each = { for id, server in hcloud_server.Grp4control-plane-node: id => server}
-  #domain = "${each.value.name}.group-4.doe24.chas-lab.dev"
-  domain = "control-plane-${each.key}.group-4.doe24.chas-lab.dev"
-  type = "A"
-  value = each.value.ipv4_address
-  ttl = 300
-}
+###DNS RECORDS; TOGGLE IF EXSISTS
+###
+#resource "technitium_record" "worker-node-dns" {
+#  domain = "worker-node-1.group-4.doe24.chas-lab.dev"
+#  type = "A"
+#  value = "23.88.73.167"
+#  ttl = 300
+#}
+#
+#resource "technitium_record" "control-plane-dns" {
+#  
+#  for_each = { for id, server in hcloud_server.Grp4control-plane-node: id => server}
+#  #domain = "${each.value.name}.group-4.doe24.chas-lab.dev"
+#  domain = "control-plane-${each.key}.group-4.doe24.chas-lab.dev"
+#  type = "A"
+#  value = each.value.ipv4_address
+#  ttl = 300
+#}
+###
+###DNS RECORDS END
 
 resource "local_file" "ansible_inventory" {
   filename = "${path.module}/../CMT/inventory.yaml"
