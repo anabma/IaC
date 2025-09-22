@@ -83,7 +83,7 @@ tf-plan:
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
-    - terraform plan -lock=false
+    - terraform plan
   needs:
 #    - tf-init
     - tf-lint
@@ -98,7 +98,7 @@ tf-apply:
   script:
 #    - cd main
     - cat ../CMT/inventory.yaml
-    - terraform apply -auto-approve -lock=false
+    - terraform apply -auto-approve
     - cat ../CMT/inventory.yaml
   needs:
     - tf-plan
@@ -118,7 +118,7 @@ tf-destroy:
   when: manual
   script:
 #    - cd main
-    - terraform destroy -auto-approve -lock=false
+    - terraform destroy -auto-approve
   needs:
 #    - tf-init
     - tf-lint
