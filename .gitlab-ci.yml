@@ -10,6 +10,7 @@ stages:
   services:
     - docker:dind
   before_script:
+    - unset DOCKER_HOST
     - docker login --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD $CI_REGISTRY
   script:
 #    - mkdir -p docker/utils

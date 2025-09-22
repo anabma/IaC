@@ -1,6 +1,8 @@
 #TERRAFORM HETZNER DOCUMENTATION
 https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs
 
+#MANUAL PIPLINE TRIGGER
+curl --request POST "https://gitlab.com/api/v4/projects/73543653/trigger/pipeline?token=&ref=<BRANCH>"
 
 #DOCKER IMG BUILD
 docker buildx build --tag utils:local .
@@ -38,12 +40,12 @@ ansible-playbook -i CMT/inventory.yaml CMT/playbook.yaml
 ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=TESTTOKEN" CMT/playbook.yaml
 
 #SSH controllplane
-ssh user@ip -p 6622 -i ./keys/ssh_key -o StrictHostKeyChecking=no
+ssh user@ip -p 6622 -i ./keys/grp4 -o StrictHostKeyChecking=no
 
 #CONTROLEPLANE STATUSCHECK
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 sudo kubectl get nodes
-ssh user@ip -p 6622 -i ./keys/ssh_key -o StrictHostKeyChecking=no sudo cat /etc/rancher/k3s/k3s.yaml > kubekonfig.yaml
+ssh user@ip -p 6622 -i ./keys/grp4 -o StrictHostKeyChecking=no sudo cat /etc/rancher/k3s/k3s.yaml > kubekonfig.yaml
 
 #HCLOUD CLI
 docker run --rm -e HCLOUD_TOKEN="r3Z3JslDeCmBnsTycKH7BGcX2vaLnUgEZaaBIjHZkyONbm3NPwTpIh9qj2NcKQ5m" hetznercloud/cli:latest cmd
