@@ -12,7 +12,7 @@
     - name: Init k3s mk1
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
-        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init 
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
 - name: k3s deploy step2
   hosts: control_plane_2, control_plane_3
   become: true
@@ -20,7 +20,7 @@
     - name: Join control plane servers
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
-        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --server https://{{ hostvars['control_plane_1'].ansible_host }}:6443
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --server https://{{ hostvars['control_plane_1'].ansible_host }}:6443 --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
 - name: Join worker node
   hosts: worker_nodes
   become: true
