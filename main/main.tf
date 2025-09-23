@@ -30,11 +30,6 @@ variable "hcloud_token" {
   type        = string
 }
 
-variable "technitium_token" {
-  type        = string
-  sensitive   = true
-}
-
 ### PROVIDERS ###
 
 # Configure the Hetzner Cloud Provider
