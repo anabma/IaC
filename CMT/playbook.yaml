@@ -12,7 +12,7 @@
     - name: Init k3s mk1
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
-        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init --tls-san control-plane-1.group-4.doe24.chas-lab.dev --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
 - name: k3s deploy step2
   hosts: control_plane_2, control_plane_3
   become: true
@@ -27,7 +27,7 @@
   tasks:
     - name: Install and join worker
       ansible.builtin.shell:
-        cmd: curl -sfL https://get.k3s.io | K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443 K3S_TOKEN={{ cluster_token }} sh -s - agent
+        cmd: curl -sfL https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - agent K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443  --node-label svccontroller.k3s.cattle.io/enableb=true
 
 - name: install helm
   become: true
