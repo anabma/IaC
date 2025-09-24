@@ -1,0 +1,10 @@
+cluster:
+  instances: 3
+  storage:
+    size: 1Gi
+
+postgresql:
+  username: myuser
+  password: mypassword
+  database: mydb
+

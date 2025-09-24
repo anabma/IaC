@@ -1,0 +1,28 @@
+#TERRAFORM HETZNER DOCUMENTATION
+https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs
+
+
+#DOCKER IMG BUILD
+docker buildx build --tag utils:local .
+
+#DOCKER IMG RUN (DEPRICATED, VOLUMELESS)
+docker run -it --rm utils:local sh
+
+#DOCKER COMPOSE START
+docker-compose up -d
+
+#DOCKER COMPOSE RUN SHELL
+docker-compose exec terraform sh
+
+#DOCKER COMPOSE STOP
+docker-compose down
+
+
+#TERRAFORM INITILIZE
+terraform init
+
+#TERRAFORM PLAN (WITH TOKEN)
+terraform plan --var="hcloud_token=$HetznerToken"
+
+#TETTAFORM APPLY (WITH TOKEN)
+terraform apply --var="hcloud_token=$HetznerToken"

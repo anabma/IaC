@@ -1,0 +1,5 @@
+0000000000000000000000000000000000000000 d5d16d71db9bb73605c0365f60a1a8032b913b6f anabanab <m.a.anab@hotmail.com> 1756026403 +0200	initial pull
+d5d16d71db9bb73605c0365f60a1a8032b913b6f 77750d2c98e038d014735484090bb758eeb9c8a7 anabanab <m.a.anab@hotmail.com> 1756033562 +0200	commit: Stop tracking terraform.tfvars
+77750d2c98e038d014735484090bb758eeb9c8a7 12342742e07c39a1178056ae174b41297ddd0e70 anabanab <m.a.anab@hotmail.com> 1756039302 +0200	commit: Added jq to the utils
+12342742e07c39a1178056ae174b41297ddd0e70 12342742e07c39a1178056ae174b41297ddd0e70 anabanab <m.a.anab@hotmail.com> 1756039672 +0200	Branch: renamed refs/heads/master to refs/heads/test-branch
+12342742e07c39a1178056ae174b41297ddd0e70 e8c438f5e8a147b9fb0ba218c01d30b01e6533cf anabanab <m.a.anab@hotmail.com> 1756046044 +0200	commit: server setup added

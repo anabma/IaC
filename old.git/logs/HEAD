@@ -1,0 +1,44 @@
+0000000000000000000000000000000000000000 d5d16d71db9bb73605c0365f60a1a8032b913b6f anabanab <m.a.anab@hotmail.com> 1756026403 +0200	initial pull
+d5d16d71db9bb73605c0365f60a1a8032b913b6f 77750d2c98e038d014735484090bb758eeb9c8a7 anabanab <m.a.anab@hotmail.com> 1756033562 +0200	commit: Stop tracking terraform.tfvars
+77750d2c98e038d014735484090bb758eeb9c8a7 12342742e07c39a1178056ae174b41297ddd0e70 anabanab <m.a.anab@hotmail.com> 1756039302 +0200	commit: Added jq to the utils
+12342742e07c39a1178056ae174b41297ddd0e70 0000000000000000000000000000000000000000 anabanab <m.a.anab@hotmail.com> 1756039672 +0200	Branch: renamed refs/heads/master to refs/heads/test-branch
+0000000000000000000000000000000000000000 12342742e07c39a1178056ae174b41297ddd0e70 anabanab <m.a.anab@hotmail.com> 1756039672 +0200	Branch: renamed refs/heads/master to refs/heads/test-branch
+12342742e07c39a1178056ae174b41297ddd0e70 12342742e07c39a1178056ae174b41297ddd0e70 anabanab <m.a.anab@hotmail.com> 1756039755 +0200	checkout: moving from test-branch to main
+12342742e07c39a1178056ae174b41297ddd0e70 12342742e07c39a1178056ae174b41297ddd0e70 anabanab <m.a.anab@hotmail.com> 1756039800 +0200	checkout: moving from main to test-branch
+12342742e07c39a1178056ae174b41297ddd0e70 e8c438f5e8a147b9fb0ba218c01d30b01e6533cf anabanab <m.a.anab@hotmail.com> 1756046044 +0200	commit: server setup added
+e8c438f5e8a147b9fb0ba218c01d30b01e6533cf e8c438f5e8a147b9fb0ba218c01d30b01e6533cf anabanab <m.a.anab@hotmail.com> 1756110328 +0200	checkout: moving from test-branch to test-branch
+e8c438f5e8a147b9fb0ba218c01d30b01e6533cf 12342742e07c39a1178056ae174b41297ddd0e70 anabanab <m.a.anab@hotmail.com> 1756110828 +0200	checkout: moving from test-branch to main
+12342742e07c39a1178056ae174b41297ddd0e70 41bfe103498138a5d683b56c75197ece4f362b33 anabanab <m.a.anab@hotmail.com> 1756110849 +0200	pull origin main: Fast-forward
+41bfe103498138a5d683b56c75197ece4f362b33 59d6cd9aabd74b340356881c869e908b5eef6a7b anabanab <m.a.anab@hotmail.com> 1756112282 +0200	pull origin main (start): checkout 59d6cd9aabd74b340356881c869e908b5eef6a7b
+59d6cd9aabd74b340356881c869e908b5eef6a7b 59d6cd9aabd74b340356881c869e908b5eef6a7b anabanab <m.a.anab@hotmail.com> 1756112282 +0200	pull origin main (finish): returning to refs/heads/main
+59d6cd9aabd74b340356881c869e908b5eef6a7b 59d6cd9aabd74b340356881c869e908b5eef6a7b anabanab <m.a.anab@hotmail.com> 1756121855 +0200	checkout: moving from main to anab
+59d6cd9aabd74b340356881c869e908b5eef6a7b 41bfe103498138a5d683b56c75197ece4f362b33 anabanab <m.a.anab@hotmail.com> 1756122045 +0200	pull origin main (start): checkout 41bfe103498138a5d683b56c75197ece4f362b33
+41bfe103498138a5d683b56c75197ece4f362b33 41bfe103498138a5d683b56c75197ece4f362b33 anabanab <m.a.anab@hotmail.com> 1756122045 +0200	pull origin main (finish): returning to refs/heads/anab
+41bfe103498138a5d683b56c75197ece4f362b33 59d6cd9aabd74b340356881c869e908b5eef6a7b anabanab <m.a.anab@hotmail.com> 1756125852 +0200	checkout: moving from anab to main
+59d6cd9aabd74b340356881c869e908b5eef6a7b c66aefa92686be5ec4337a1cf1b8e899231075d0 anabanab <m.a.anab@hotmail.com> 1756125902 +0200	commit: added publickey
+c66aefa92686be5ec4337a1cf1b8e899231075d0 41bfe103498138a5d683b56c75197ece4f362b33 anabanab <m.a.anab@hotmail.com> 1756126724 +0200	pull origin main (start): checkout 41bfe103498138a5d683b56c75197ece4f362b33
+41bfe103498138a5d683b56c75197ece4f362b33 719a36e50e7b7828f81dbd4554d6a1d483f9c9be anabanab <m.a.anab@hotmail.com> 1756126724 +0200	pull origin main (pick): added publickey
+719a36e50e7b7828f81dbd4554d6a1d483f9c9be 719a36e50e7b7828f81dbd4554d6a1d483f9c9be anabanab <m.a.anab@hotmail.com> 1756126724 +0200	pull origin main (finish): returning to refs/heads/main
+719a36e50e7b7828f81dbd4554d6a1d483f9c9be 41bfe103498138a5d683b56c75197ece4f362b33 anabanab <m.a.anab@hotmail.com> 1756133629 +0200	checkout: moving from main to anab
+41bfe103498138a5d683b56c75197ece4f362b33 7724ef0d9474aa2b963187088874f3d6a9bc1a0b anabanab <m.a.anab@hotmail.com> 1756727237 +0200	commit: update
+7724ef0d9474aa2b963187088874f3d6a9bc1a0b 719a36e50e7b7828f81dbd4554d6a1d483f9c9be anabanab <m.a.anab@hotmail.com> 1756734207 +0200	pull origin main (start): checkout 719a36e50e7b7828f81dbd4554d6a1d483f9c9be
+719a36e50e7b7828f81dbd4554d6a1d483f9c9be af670b02acd5655191b893b6ea26448015399409 anabanab <m.a.anab@hotmail.com> 1756734207 +0200	pull origin main (pick): update
+af670b02acd5655191b893b6ea26448015399409 af670b02acd5655191b893b6ea26448015399409 anabanab <m.a.anab@hotmail.com> 1756734207 +0200	pull origin main (finish): returning to refs/heads/anab
+af670b02acd5655191b893b6ea26448015399409 719a36e50e7b7828f81dbd4554d6a1d483f9c9be anabanab <m.a.anab@hotmail.com> 1756734235 +0200	checkout: moving from anab to main
+719a36e50e7b7828f81dbd4554d6a1d483f9c9be af670b02acd5655191b893b6ea26448015399409 anabanab <m.a.anab@hotmail.com> 1756734238 +0200	checkout: moving from main to anab
+af670b02acd5655191b893b6ea26448015399409 b24b9a7b1567c9773d99a2d45a604c0273d71f60 anabanab <m.a.anab@hotmail.com> 1756764134 +0200	commit: updated DF and added CMT
+b24b9a7b1567c9773d99a2d45a604c0273d71f60 7724ef0d9474aa2b963187088874f3d6a9bc1a0b anabanab <m.a.anab@hotmail.com> 1756764150 +0200	pull origin anab (start): checkout 7724ef0d9474aa2b963187088874f3d6a9bc1a0b
+7724ef0d9474aa2b963187088874f3d6a9bc1a0b 9fa44c1bb40c1b59ed5aed0fd14b9d5f6fc92a7f anabanab <m.a.anab@hotmail.com> 1756764150 +0200	pull origin anab (pick): added publickey
+9fa44c1bb40c1b59ed5aed0fd14b9d5f6fc92a7f 60c719aa7b72cac711280c52691c34fd1e644432 anabanab <m.a.anab@hotmail.com> 1756764150 +0200	pull origin anab (pick): updated DF and added CMT
+60c719aa7b72cac711280c52691c34fd1e644432 60c719aa7b72cac711280c52691c34fd1e644432 anabanab <m.a.anab@hotmail.com> 1756764150 +0200	pull origin anab (finish): returning to refs/heads/anab
+60c719aa7b72cac711280c52691c34fd1e644432 46d827da57956cccc57ea7892aa40b72fecc95f9 anabanab <m.a.anab@hotmail.com> 1756895122 +0200	commit: update
+46d827da57956cccc57ea7892aa40b72fecc95f9 59d8d674517aff842d6b05071849e73443e13a99 anabanab <m.a.anab@hotmail.com> 1757499292 +0200	commit: added worker node
+59d8d674517aff842d6b05071849e73443e13a99 53756cea453282172071945729602852e0a67c66 anabanab <m.a.anab@hotmail.com> 1757499321 +0200	commit: added kubeconfig
+53756cea453282172071945729602852e0a67c66 b0ba025ab639479b0fa1233a10b4a231ba65bb1d anabanab <m.a.anab@hotmail.com> 1757506298 +0200	commit: update
+b0ba025ab639479b0fa1233a10b4a231ba65bb1d c15498a29a88f14b71728c95814ce23d0c453841 anabanab <m.a.anab@hotmail.com> 1758098718 +0200	commit: update
+c15498a29a88f14b71728c95814ce23d0c453841 719a36e50e7b7828f81dbd4554d6a1d483f9c9be anabanab <m.a.anab@hotmail.com> 1758098732 +0200	checkout: moving from anab to main
+719a36e50e7b7828f81dbd4554d6a1d483f9c9be 9b829d4cdb9f3c8f0a54afefa1a3be42beabc9b9 anabanab <m.a.anab@hotmail.com> 1758099210 +0200	pull origin main: Fast-forward
+9b829d4cdb9f3c8f0a54afefa1a3be42beabc9b9 fbee21af62e41986095a1137ff82b405fa36cf21 anabanab <m.a.anab@hotmail.com> 1758100700 +0200	commit: testing runner
+fbee21af62e41986095a1137ff82b405fa36cf21 44f1ab4664b1f68b7549498e195bbf503d550b88 anabanab <m.a.anab@hotmail.com> 1758101097 +0200	commit: Trigger CI to test runner
+44f1ab4664b1f68b7549498e195bbf503d550b88 f06e1ec382b87c011221ae9ddbb403dae3de3f9c anabanab <m.a.anab@hotmail.com> 1758103539 +0200	commit: Trigger CI to test runner
+f06e1ec382b87c011221ae9ddbb403dae3de3f9c c15498a29a88f14b71728c95814ce23d0c453841 anabanab <m.a.anab@hotmail.com> 1758481731 +0200	checkout: moving from main to anab

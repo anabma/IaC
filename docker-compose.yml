@@ -1,0 +1,10 @@
+services:
+  terraform:
+    image: utils:local
+    stdin_open: true
+    tty: true
+    environment:
+      - HetznerToken=${HetznerToken}
+      - ANSIBLE_HOST_KEY_CHECKING=false
+    volumes:
+      - ./main:/main

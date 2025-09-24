@@ -1,0 +1,10 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: my-postgres
+  namespace: anab-cnpg
+spec:
+  instances: 3
+  storage:
+    size: 1Gi
+
