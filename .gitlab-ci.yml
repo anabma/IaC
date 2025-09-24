@@ -1,0 +1,150 @@
+stages:
+  - build
+  - iac-init
+  - iac-exec
+  - cmt
+
+.build-utils:
+  stage: build
+  image: docker
+  services:
+    - docker:dind
+  before_script:
+    #- unset DOCKER_HOST
+    - docker login --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+#    - mkdir -p docker/utils
+#    - cd docker/utils
+    - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push .
+  
+
+build-utils-auto:
+  extends: ['.build-utils']
+  stage: build
+  image: docker
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: 
+        - Dockerfile
+    - if: $CI_COMMIT_BRANCH == "ml-pipeline"
+      changes: 
+        - Dockerfile
+
+build-utils-manual:
+  extends: ['.build-utils']
+  stage: build
+  image: docker
+  when: manual
+
+tf-lint:
+  stage: iac-init
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+    - cd main
+    - tflint
+
+.tf-init:
+  stage: iac-init
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  before_script:
+    - cd main
+    # - export GITLAB_ACCESS_TOKEN=<YOUR-ACCESS-TOKEN>
+    - export TF_STATE_NAME=default
+    - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
+    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then echo "" > dns.tf ; fi;
+  artifacts:
+    paths:
+      - main/.terraform
+      - main/.terraform.lock.hcl
+#    untracked: false
+#    when: on_success
+#    access: all
+#    expire_in: "30 days"
+#  needs:
+#    - tf-lint
+  dependencies:
+    - tf-lint
+
+tf-validate:
+  extends: ['.tf-init'] 
+  stage: iac-init
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+#    - cd main
+    - terraform validate
+  needs:
+    - tf-lint
+#   - tf-init
+#  dependencies:
+#   - tf-init
+
+tf-plan:
+  extends: ['.tf-init'] 
+  stage: iac-exec
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+#    - cd main
+    - terraform plan
+  needs:
+#    - tf-init
+    - tf-lint
+    - tf-validate
+#  dependencies:
+#    - tf-init
+
+tf-apply:
+  extends: ['.tf-init'] 
+  stage: iac-exec
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+#    - cd main
+    - cat ../CMT/inventory.yaml
+    - terraform apply -auto-approve
+    - cat ../CMT/inventory.yaml
+  needs:
+    - tf-plan
+#    - tf-init
+    - tf-lint
+  #  - tf-validate
+#  dependencies:
+#    - tf-init
+  artifacts:
+    paths:
+      - CMT/inventory.yaml
+
+tf-destroy:
+  extends: ['.tf-init'] 
+  stage: iac-exec
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  when: manual
+  script:
+#    - cd main
+    - terraform destroy -auto-approve
+  needs:
+#    - tf-init
+    - tf-lint
+    - tf-validate
+#  dependencies:
+#    - tf-init
+
+cmt:
+  stage: cmt
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+    # - pwd
+    # - ls -al
+    # - ls keys -al
+    # - ls CMT -al
+    # - ls main -al .
+
+    - echo "$SSH_KEY" | base64 -d > keys/key
+    - echo "$WORKER_KEY" | base64 -d > keys/worker_key
+    - chmod 600 keys/key
+    - chmod 600 keys/worker_key
+    - ls keys -al
+
+    - export ANSIBLE_HOST_KEY_CHECKING=False
+
+    - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml -vv
+  needs:
+    - tf-apply

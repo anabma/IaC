@@ -1,0 +1,52 @@
+#cloud-config
+package_update: true
+users: 
+  - name: otilija
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    groups: sudo
+    lock_passwd: true
+    ssh_authorized_keys: 
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIImjSr+WUC11kjXXiMu0rZlWyi/QvyAs6rCUoFOLLVn3"
+  - name: gg
+    groups: users, admin
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC+VzGlZiW20EkPc7L7n6v2ZiIFwGdeEMIjB/tA6ehuJ"
+  - name: ml
+    groups: users, admin
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILBgztEZQtZZ2zEWlGyqT5nNoZI45oEZv0aXSuklhsAR"
+  - name: kia
+    groups: users, admin
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+       - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBahGUAt+upagzX0mcMZTyoXxwYpEp4QNB2zSA1nbsyf"
+  - name: anab
+    groups: users, admin
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S"
+  - name: grp4
+    groups: users, admin
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S"
+write_files:
+  - content: |
+      AllowUsers gg ml otilija kia anab
+      PermitRootLogin no
+      PasswordAuthentication no
+      Port 6622
+    path: /etc/ssh/sshd_config.d/90-cloud-init.conf
+power_state:
+  mode: reboot
+  message: "Rebooting to apply SSH configuration changes."
+  timeout: 30
+  condition: True

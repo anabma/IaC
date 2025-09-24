@@ -1,1 +1,6 @@
 terraform.tfvars
+*.tfvars
+*.terraform*
+*.tfstate*
+
+kubekonfig.yaml

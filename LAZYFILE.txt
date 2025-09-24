@@ -1,6 +1,11 @@
 #TERRAFORM HETZNER DOCUMENTATION
 https://registry.terraform.io/providers/hetznercloud/hcloud/latest/docs
 
+<<<<<<< HEAD
+=======
+#MANUAL PIPLINE TRIGGER
+curl --request POST "https://gitlab.com/api/v4/projects/73543653/trigger/pipeline?token=&ref=<BRANCH>"
+>>>>>>> 49152b583341ae398b93209affa95e9d7e369ca8
 
 #DOCKER IMG BUILD
 docker buildx build --tag utils:local .
@@ -24,5 +29,31 @@ terraform init
 #TERRAFORM PLAN (WITH TOKEN)
 terraform plan --var="hcloud_token=$HetznerToken"
 
+<<<<<<< HEAD
 #TETTAFORM APPLY (WITH TOKEN)
 terraform apply --var="hcloud_token=$HetznerToken"
+=======
+#TERRAFORM APPLY (WITH TOKEN)
+terraform apply --var="hcloud_token=$HetznerToken"
+
+#TERRAFORM DESTROY (WITH TOKEN; FORCED)
+terraform destroy --var="hcloud_token=$HetznerToken" -auto-approve
+
+#ANSIBLE PING
+ansible -m ping -i CMT/inventory.yaml all
+
+#ANSIBLE PLAYBOOK
+ansible-playbook -i CMT/inventory.yaml CMT/playbook.yaml
+ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=TESTTOKEN" CMT/playbook.yaml
+
+#SSH controllplane
+ssh user@ip -p 6622 -i ./keys/grp4 -o StrictHostKeyChecking=no
+
+#CONTROLEPLANE STATUSCHECK
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+sudo kubectl get nodes
+ssh user@ip -p 6622 -i ./keys/grp4 -o StrictHostKeyChecking=no sudo cat /etc/rancher/k3s/k3s.yaml > kubekonfig.yaml
+
+#HCLOUD CLI
+docker run --rm -e HCLOUD_TOKEN="r3Z3JslDeCmBnsTycKH7BGcX2vaLnUgEZaaBIjHZkyONbm3NPwTpIh9qj2NcKQ5m" hetznercloud/cli:latest cmd
+>>>>>>> 49152b583341ae398b93209affa95e9d7e369ca8
