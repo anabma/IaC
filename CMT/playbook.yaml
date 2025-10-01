@@ -47,9 +47,8 @@
     - name: pwd
       ansible.builtin.shell:
         cmd: 
-          - pwd
-          - ls
-          - ls conf
+          - ls -al
+          - ls conf -al
     - name: install ArgoCD
       ansible.builtin.shell:
         cmd: |
