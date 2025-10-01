@@ -31,7 +31,7 @@
 
 - name: k3s config
   become: true
-  hosts: control_plane_1, control_plane_2, control_plane_3
+  hosts: control_plane_1
   tasks:
     - name: export KUBECONFIG
       ansible.builtin.shell:
