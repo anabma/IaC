@@ -44,6 +44,12 @@
   become: true
   hosts: control_plane_1
   tasks:
+    - name: pwd
+      ansible.builtin.shell:
+        cmd: 
+          - pwd
+          - ls
+          - ls conf
     - name: install ArgoCD
       ansible.builtin.shell:
         cmd: |
