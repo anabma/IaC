@@ -51,7 +51,7 @@
           if [ $?=1 ];
           then
             helm repo add argo https://argoproj.github.io/argo-helm;
-            helm install argo-cd argo/argo-cd -f ../conf/argocd-values.yml -n argocd --create-namespace;
+            helm install argo-cd argo/argo-cd -f conf/argocd-values.yml -n argocd --create-namespace;
           fi
     - name: config argo-cd
       ansible.builtin.shell:
