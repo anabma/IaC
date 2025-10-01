@@ -47,7 +47,7 @@
     - name: install ArgoCD
       ansible.builtin.shell:
         cmd: |
-          heml list | grep argo-cd
+          helm list | grep argo-cd
           if [ $?=1 ];
           then
             helm repo add argo https://argoproj.github.io/argo-helm;
