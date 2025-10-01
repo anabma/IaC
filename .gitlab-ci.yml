@@ -153,16 +153,16 @@ cmt:
     - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml -vv
   needs:
     - tf-apply
-
-argo-cd:
-  extends: ['.cmt-init']
-  stage: cmt
-  image: $CI_REGISTRY_IMAGE/utils:latest
-  script:
-    - helm list | grep argo-cd
-    - if [ $?=1 ]; then helm repo add argo https://argoproj.github.io/argo-helm; helm install argo-cd argo/argo-cd -n argocd --create-namespace; fi
-    - argocd admin initial-password -n argocd
-    - ARGOPASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo);
-    - argocd login admin $ARGOPASSWORD
-  needs:
-    - cmt
+#
+#argo-cd:
+#  extends: ['.cmt-init']
+#  stage: cmt
+#  image: $CI_REGISTRY_IMAGE/utils:latest
+#  script:
+#    - helm list | grep argo-cd
+#    - if [ $?=1 ]; then helm repo add argo https://argoproj.github.io/argo-helm; helm install argo-cd argo/argo-cd -n argocd --create-namespace; fi
+#    - argocd admin initial-password -n argocd
+#    - ARGOPASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo);
+#    - argocd login admin $ARGOPASSWORD
+#  needs:
+#    - cmt
