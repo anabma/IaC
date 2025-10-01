@@ -127,10 +127,10 @@ tf-destroy:
 #  dependencies:
 #    - tf-init
 
-cmt:
+.cmt-init:
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
-  script:
+  before_script:
     # - pwd
     # - ls -al
     # - ls keys -al
@@ -145,6 +145,11 @@ cmt:
 
     - export ANSIBLE_HOST_KEY_CHECKING=False
 
+cmt:
+  extends: ['.cmt-init']
+  stage: cmt
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
     - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml -vv
   needs:
     - tf-apply
