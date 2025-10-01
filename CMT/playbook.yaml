@@ -55,7 +55,7 @@
     - name: copy argo install conf
       ansible.builtin.copy:
         src: ./conf/argocd-values.yml
-        dest: ./conf/argocd-values.yml
+        dest: /conf/argocd-values.yml
     - name: install ArgoCD
       ansible.builtin.shell:
         cmd: |
@@ -64,7 +64,7 @@
           if [ $? -eq 1 ];
           then
             helm repo add argo https://argoproj.github.io/argo-helm;
-            helm install argo-cd argo/argo-cd -f conf/argocd-values.yml -n argocd --create-namespace;
+            helm install argo-cd argo/argo-cd -f /conf/argocd-values.yml -n argocd --create-namespace;
           fi
     - name: config argo-cd
       ansible.builtin.shell:
