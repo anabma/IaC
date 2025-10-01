@@ -1,0 +1,5 @@
+global:
+  domain: argocd.example.doe24.chas-lab.dev
+configs:
+  params:
+    server.insecure: "false"
