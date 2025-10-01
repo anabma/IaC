@@ -48,10 +48,13 @@
 #     ansible.builtin.shell:
 #       cmd: 
 #         - helm repo add bitnami https://charts.bitnami.com/bitnami && export KUBECONFIG=/etc/rancher/k3s/k3s.yaml && helm install nginx bitnami/nginx 
-- name: ArgoCD
+- name: ArgoCD helm setup
   become: true
   hosts: control_plane_1
   tasks:
+    - name: make conf dir
+      ansible.builtin.shell:
+        cmd: mkdir -p /files/
     - name: copy argo install conf
       ansible.builtin.copy:
         src: argocd-values.yml
@@ -72,3 +75,18 @@
           argocd admin initial-password -n argocd
           ARGOPASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)
           argocd login admin ${ARGOPASSWORD: : -1}
+
+# - name: ArgoCD kubectl setup
+#   become: true
+#   hosts: control_plane_1
+#   tasks:
+#    - name: install ArgoCD
+#      ansible.builtin.shell:
+#        cmd: |
+#          VERSION=$(curl -L -s https://raw.githubusercontent.com/argoproj/argo-cd/stable/VERSION)
+#          curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/download/v$VERSION/argocd-linux-amd64
+#          sudo install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
+#          rm argocd-linux-amd64
+#    - name: install ArgoCD-CLI
+#      ansible.builtin.shell:
+#        cmd:
