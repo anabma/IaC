@@ -1,9 +1,0 @@
-0000000000000000000000000000000000000000 12342742e07c39a1178056ae174b41297ddd0e70 anabanab <m.a.anab@hotmail.com> 1756039446 +0200	branch: Created from master
-12342742e07c39a1178056ae174b41297ddd0e70 41bfe103498138a5d683b56c75197ece4f362b33 anabanab <m.a.anab@hotmail.com> 1756110849 +0200	pull origin main: Fast-forward
-41bfe103498138a5d683b56c75197ece4f362b33 59d6cd9aabd74b340356881c869e908b5eef6a7b anabanab <m.a.anab@hotmail.com> 1756112282 +0200	pull origin main (finish): refs/heads/main onto 59d6cd9aabd74b340356881c869e908b5eef6a7b
-59d6cd9aabd74b340356881c869e908b5eef6a7b c66aefa92686be5ec4337a1cf1b8e899231075d0 anabanab <m.a.anab@hotmail.com> 1756125902 +0200	commit: added publickey
-c66aefa92686be5ec4337a1cf1b8e899231075d0 719a36e50e7b7828f81dbd4554d6a1d483f9c9be anabanab <m.a.anab@hotmail.com> 1756126724 +0200	pull origin main (finish): refs/heads/main onto 41bfe103498138a5d683b56c75197ece4f362b33
-719a36e50e7b7828f81dbd4554d6a1d483f9c9be 9b829d4cdb9f3c8f0a54afefa1a3be42beabc9b9 anabanab <m.a.anab@hotmail.com> 1758099210 +0200	pull origin main: Fast-forward
-9b829d4cdb9f3c8f0a54afefa1a3be42beabc9b9 fbee21af62e41986095a1137ff82b405fa36cf21 anabanab <m.a.anab@hotmail.com> 1758100700 +0200	commit: testing runner
-fbee21af62e41986095a1137ff82b405fa36cf21 44f1ab4664b1f68b7549498e195bbf503d550b88 anabanab <m.a.anab@hotmail.com> 1758101097 +0200	commit: Trigger CI to test runner
-44f1ab4664b1f68b7549498e195bbf503d550b88 f06e1ec382b87c011221ae9ddbb403dae3de3f9c anabanab <m.a.anab@hotmail.com> 1758103539 +0200	commit: Trigger CI to test runner
