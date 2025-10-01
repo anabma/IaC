@@ -52,10 +52,11 @@
   become: true
   hosts: control_plane_1
   tasks:
-    - name: install ArgoCD
+    - name: copy argo install conf
       ansible.builtin.copy:
         src: ./conf/argocd-values.yml
         dest: ./conf/argocd-values.yml
+    - name: install ArgoCD
       ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml;
