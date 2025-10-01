@@ -55,6 +55,7 @@
     - name: install ArgoCD
       ansible.builtin.shell:
         cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml;
           helm list | grep argo-cd
           if [ $? -eq 1 ];
           then
