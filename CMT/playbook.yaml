@@ -35,7 +35,9 @@
   tasks:
     - name: export KUBECONFIG
       ansible.builtin.shell:
-        cmd: export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+        cmd: 
+          - export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          - chown $USER:$USER $KUBECONFIG
 
 - name: install helm
   become: true
