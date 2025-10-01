@@ -131,7 +131,7 @@ tf-destroy:
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
   before_script:
-    # - pwd
+    - echo "root @'$(pwd)'"
     # - ls -al
     # - ls keys -al
     # - ls CMT -al
