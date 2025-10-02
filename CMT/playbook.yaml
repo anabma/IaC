@@ -22,7 +22,7 @@
         creates: /etc/rancher/k3s/k3s.yaml
         cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --server https://{{ hostvars['control_plane_1'].ansible_host }}:6443 --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
 - name: Join worker node
-  hosts: worker_nodes
+  hosts: worker_1
   become: true
   tasks:
     - name: Install and join worker
@@ -31,7 +31,7 @@
 
 - name: k3s config
   become: true
-  hosts: control_plane_1
+  hosts: worker_1
   tasks:
     - name: export KUBECONFIG
       ansible.builtin.shell:
@@ -39,7 +39,7 @@
 
 - name: install helm
   become: true
-  hosts: control_plane_1
+  hosts: worker_1
   tasks:
     - name: Download Helm
       ansible.builtin.shell:
@@ -78,7 +78,7 @@
 
 - name: ArgoCD kubectl setup
   become: true
-  hosts: control_plane_1
+  hosts: worker_1
   tasks:
   - name: install ArgoCD
     ansible.builtin.shell:
