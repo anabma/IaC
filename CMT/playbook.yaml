@@ -33,6 +33,11 @@
   become: true
   hosts: worker_1
   tasks:
+    - name: get KUBECONFIG
+      ansible.posix.synchronize:
+        src: /etc/rancher/k3s/k3s.yaml
+        dest: /etc/rancher/k3s/k3s.yaml
+      delegate_to: control_plane_1
     - name: export KUBECONFIG
       ansible.builtin.shell:
         cmd: export KUBECONFIG=/etc/rancher/k3s/k3s.yaml; chown $USER:$USER $KUBECONFIG
