@@ -38,7 +38,7 @@
         cmd: mkdir -p keys/
     - name: get key
       ansible.builtin.copy:
-        src: keys/key
+        src: ../keys/key
         dest: keys/key
     - name: get KUBECONFIG
       ansible.posix.synchronize:
