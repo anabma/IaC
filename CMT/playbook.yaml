@@ -33,6 +33,13 @@
   become: true
   hosts: worker_1
   tasks:
+    - name: set key folder
+      ansible.builtin.shell:
+        cmd: mkdir -p keys/
+    - name: get key
+      ansible.builtin.copy:
+        src: keys/key
+        dest: keys/key
     - name: get KUBECONFIG
       ansible.posix.synchronize:
         src: /etc/rancher/k3s/k3s.yaml
