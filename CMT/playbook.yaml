@@ -115,7 +115,7 @@
     until: wait.rc == 0
   - name: ArgoCD API Setup
     ansible.builtin.shell:
-      cmd: kubectl port-forward svc/argocd-server -n argocd 8080:443
+      cmd: kubectl port-forward svc/argocd-server -n argocd 8080:443 &
   - name: ArgoCD Login
     ansible.builtin.shell:
       cmd: |
