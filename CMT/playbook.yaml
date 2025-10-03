@@ -31,7 +31,7 @@
 
 - name: k3s config
   become: true
-  hosts: worker_1
+  hosts: control_plane_1
   tasks:
     - name: set key folder
       ansible.builtin.shell:
@@ -51,7 +51,7 @@
 
 - name: install helm
   become: true
-  hosts: worker_1
+  hosts: control_plane_1
   tasks:
     - name: Download Helm
       ansible.builtin.shell:
@@ -63,7 +63,7 @@
 
 #- name: ArgoCD helm setup
 #  become: true
-#  hosts: worker_1
+#  hosts: control_plane_1
 #  tasks:
 #    - name: make conf dir
 #      ansible.builtin.shell:
@@ -91,7 +91,7 @@
 
 - name: ArgoCD kubectl setup
   become: true
-  hosts: worker_1
+  hosts: control_plane_1
   tasks:
   - name: install ArgoCD
     ansible.builtin.shell:
