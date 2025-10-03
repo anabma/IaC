@@ -47,6 +47,7 @@ tf-lint:
   stage: iac-init
   image: $CI_REGISTRY_IMAGE/utils:latest
   before_script:
+    - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
     - cd main
     # - export GITLAB_ACCESS_TOKEN=<YOUR-ACCESS-TOKEN>
     - export TF_STATE_NAME=default
@@ -120,6 +121,11 @@ tf-destroy:
   script:
 #    - cd main
     - terraform destroy -auto-approve
+    - cd ..
+    - ls keys/;
+    - cat keys/worker_key;
+    - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
+    
   needs:
 #    - tf-init
     - tf-lint
@@ -127,24 +133,40 @@ tf-destroy:
 #  dependencies:
 #    - tf-init
 
-cmt:
+.cmt-init:
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
-  script:
-    # - pwd
+  before_script:
+    - echo "root @'$(pwd)'"
     # - ls -al
     # - ls keys -al
     # - ls CMT -al
     # - ls main -al .
 
-    - echo "$SSH_KEY" | base64 -d > keys/key
-    - echo "$WORKER_KEY" | base64 -d > keys/worker_key
-    - chmod 600 keys/key
-    - chmod 600 keys/worker_key
+    - echo "$SSH_KEY" | base64 -d > keys/key; chmod 600 keys/key;
+    - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
     - ls keys -al
 
     - export ANSIBLE_HOST_KEY_CHECKING=False
 
+cmt:
+  extends: ['.cmt-init']
+  stage: cmt
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
     - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml -vv
   needs:
     - tf-apply
+#
+#argo-cd:
+#  extends: ['.cmt-init']
+#  stage: cmt
+#  image: $CI_REGISTRY_IMAGE/utils:latest
+#  script:
+#    - helm list | grep argo-cd
+#    - if [ $?=1 ]; then helm repo add argo https://argoproj.github.io/argo-helm; helm install argo-cd argo/argo-cd -n argocd --create-namespace; fi
+#    - argocd admin initial-password -n argocd
+#    - ARGOPASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d; echo);
+#    - argocd login admin $ARGOPASSWORD
+#  needs:
+#    - cmt
