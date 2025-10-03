@@ -47,7 +47,7 @@ tf-lint:
   stage: iac-init
   image: $CI_REGISTRY_IMAGE/utils:latest
   before_script:
-    - mkdir -p keys; echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
+    - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
     - cd main
     # - export GITLAB_ACCESS_TOKEN=<YOUR-ACCESS-TOKEN>
     - export TF_STATE_NAME=default
@@ -121,7 +121,10 @@ tf-destroy:
   script:
 #    - cd main
     - terraform destroy -auto-approve
-    - ssh root@23.88.73.167 -p 22 -i ../keys/worker_key "bash /usr/local/bin/*.sh"
+    - cd ..
+    - ls keys/;
+    - cat keys/worker_key;
+    - ssh root@23.88.73.167 -p 22 -i keys/worker_key "bash /usr/local/bin/*.sh"
     
   needs:
 #    - tf-init
