@@ -89,24 +89,24 @@
 #          ARGOPASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)
 #          argocd login admin ${ARGOPASSWORD: : -1}
 
-- name: ArgoCD kubectl setup
-  become: true
-  hosts: control_plane_1
-  tasks:
-  - name: install ArgoCD
-    ansible.builtin.shell:
-     cmd: |
-      helm list | grep argo-cd
-      ARGOINSTALLED=$?
-      if [ $ARGOINSTALLED -eq 1 ];
-      then
-        echo "argo namespace exists"
-      fi
-      if [ $ARGOINSTALLED -eq 1 ];
-      then
-        kubectl create namespace argocd
-        kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-      fi
+#- name: ArgoCD kubectl setup
+#  become: true
+#  hosts: control_plane_1
+#  tasks:
+#  - name: install ArgoCD
+#    ansible.builtin.shell:
+#     cmd: |
+#      helm list | grep argo-cd
+#      ARGOINSTALLED=$?
+#      if [ $ARGOINSTALLED -eq 0 ];
+#      then
+#        echo "argo namespace exists"
+#      fi
+#      if [ $ARGOINSTALLED -eq 1 ];
+#      then
+#        kubectl create namespace argocd
+#        kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+#      fi
 #  - name: install ArgoCD-CLI
 #    ansible.builtin.shell:
 #      cmd: |
@@ -114,30 +114,92 @@
 #        curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/download/v$VERSION/argocd-linux-amd64
 #        sudo install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
 #        rm argocd-linux-amd64
-  - name: Wait for ArgoCD Setup Ready
+#  - name: Wait for ArgoCD Setup Ready
+#    ansible.builtin.shell:
+#      cmd:
+#        kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=argocd-server -n argocd --timeout=300s
+#    retries: 3
+#    delay: 10
+#    register: wait
+#    until: wait.rc == 0
+#  - name: ArgoCD API Setup
+#    ansible.builtin.shell:
+#      cmd: kubectl port-forward svc/argocd-server -n argocd 8080:443 &
+#  - name: ArgoCD Login
+#    ansible.builtin.shell:
+#      cmd: |
+#        argocd admin initial-password -n argocd
+#        ARGOPASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)
+#        argocd login admin ${ARGOPASSWORD: : -1}
+##  - name: Register Cluster
+##  #  ansible.builtin.shell:
+##  #    cmd:
+##  #    - kubectl config get-contexts -o name
+##  #    - argocd cluster add docker-desktop
+##  - name: Create APP
+##    ansible.builtin.shell:
+##      cmd:
+##      - kubectl config set-context --current --namespace=argocd
+##      - argocd app create terraform --repo https://gitlab.com/argoproj/argocd-example-apps.git --path guestbook --dest-server https://kubernetes.default.svc --dest-namespace default
+
+- name: ArgoCD kubectl setup
+  become: true
+  hosts: control_plane_1
+  tasks:
+  - name: install ArgoCD
     ansible.builtin.shell:
-      cmd:
-        kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=argocd-server -n argocd --timeout=300s
+      cmd: |
+        kubectl create namespace argocd
+        kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+    args:
+      creates: /etc/rancher/k3s/argocd-installed.marker
+    register: argocd_install
+    
+  - name: Create marker file
+    ansible.builtin.file:
+      path: /etc/rancher/k3s/argocd-installed.marker
+      state: touch
+    when: argocd_install.changed
+
+  - name: Wait for ArgoCD deployments to be ready
+    ansible.builtin.shell:
+      cmd: |
+        kubectl wait --for=condition=available --timeout=300s \
+          deployment/argocd-server \
+          deployment/argocd-repo-server \
+          -n argocd
     retries: 3
     delay: 10
     register: wait
     until: wait.rc == 0
-  - name: ArgoCD API Setup
-    ansible.builtin.shell:
-      cmd: kubectl port-forward svc/argocd-server -n argocd 8080:443 &
-  - name: ArgoCD Login
+
+  - name: Install ArgoCD CLI
     ansible.builtin.shell:
       cmd: |
-        argocd admin initial-password -n argocd
-        ARGOPASSWORD=$(kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d)
-        argocd login admin ${ARGOPASSWORD: : -1}
-#  - name: Register Cluster
-#  #  ansible.builtin.shell:
-#  #    cmd:
-#  #    - kubectl config get-contexts -o name
-#  #    - argocd cluster add docker-desktop
-#  - name: Create APP
-#    ansible.builtin.shell:
-#      cmd:
-#      - kubectl config set-context --current --namespace=argocd
-#      - argocd app create terraform --repo https://gitlab.com/argoproj/argocd-example-apps.git --path guestbook --dest-server https://kubernetes.default.svc --dest-namespace default
+        VERSION=$(curl -L -s https://raw.githubusercontent.com/argoproj/argo-cd/stable/VERSION)
+        curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/download/v$VERSION/argocd-linux-amd64
+        install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
+        rm argocd-linux-amd64
+    args:
+      creates: /usr/local/bin/argocd
+
+  - name: Start port-forward in background
+    ansible.builtin.shell:
+      cmd: nohup kubectl port-forward svc/argocd-server -n argocd 8080:443 > /tmp/port-forward.log 2>&1 &
+    async: 10
+    poll: 0
+
+  - name: Wait for port-forward to be ready
+    ansible.builtin.wait_for:
+      port: 8080
+      host: localhost
+      timeout: 30
+      
+  - name: Get ArgoCD initial password
+    ansible.builtin.shell:
+      cmd: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+    register: argocd_password
+    
+  - name: Login to ArgoCD
+    ansible.builtin.shell:
+      cmd: argocd login localhost:8080 --username admin --password {{ argocd_password.stdout }} --insecure
