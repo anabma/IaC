@@ -96,8 +96,17 @@
   - name: install ArgoCD
     ansible.builtin.shell:
      cmd: |
-       kubectl create namespace argocd
-       kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+      helm list | grep argo-cd
+      ARGOINSTALLED=$?
+      if [ $ARGOINSTALLED -eq 1 ];
+      then
+        echo "argo namespace exists"
+      fi
+      if [ $ARGOINSTALLED -eq 1 ];
+      then
+        kubectl create namespace argocd
+        kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+      fi
 #  - name: install ArgoCD-CLI
 #    ansible.builtin.shell:
 #      cmd: |
