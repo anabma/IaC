@@ -76,8 +76,9 @@
     - name: Install SealedSecrets controller
       ansible.builtin.shell: 
         cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
-            --namespace sealedsecrets --create-namespace
+            --namespace kube-system --create-namespace
 
 #CLAUDE FIX v2
 - name: ArgoCD kubectl setup
