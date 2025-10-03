@@ -77,7 +77,7 @@
       ansible.builtin.shell: 
         cmd: |
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
-          --namespace kube-system --create-namespace
+            --namespace sealedsecrets --create-namespace
 
 #CLAUDE FIX v2
 - name: ArgoCD kubectl setup
