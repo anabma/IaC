@@ -119,8 +119,8 @@ tf-destroy:
   when: manual
   script:
 #    - cd main
-    - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
-    - ssh root@23.88.73.167 -p 22 -i ./keys/grp4wk "bash /usr/local/bin/*.sh"
+    - mkdir -p keys; echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
+    - ssh root@23.88.73.167 -p 22 -i ./keys/worker_key "bash /usr/local/bin/*.sh"
     - terraform destroy -auto-approve
   needs:
 #    - tf-init
