@@ -51,4 +51,4 @@ ssh user@ip -p 6622 -i ./keys/grp4 -o StrictHostKeyChecking=no sudo cat /etc/ran
 docker run --rm -e HCLOUD_TOKEN="r3Z3JslDeCmBnsTycKH7BGcX2vaLnUgEZaaBIjHZkyONbm3NPwTpIh9qj2NcKQ5m" hetznercloud/cli:latest cmd
 
 #WORKERNODE REINSTALL k3s
-ssh root@23.88.73.167 -p 22 -i ./keys/grp4wk "bash /usr/local/bin/*.sh"
+ssh root@23.88.73.167 -p 22 -i ./keys/grp4wk -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
