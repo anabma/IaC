@@ -125,13 +125,26 @@ tf-destroy:
     - ls keys/;
     - cat keys/worker_key;
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
-    
+    - echo DESTROY=true >> variables.env
   needs:
 #    - tf-init
     - tf-lint
     - tf-validate
-#  dependencies:
-#    - tf-init
+  artifacts:
+    reports:
+      dotenv: variables.env
+
+
+destroy-job-terminate:
+  stage: cmt
+  script:
+    - echo Destroy Triggered - Pipeline Terminated
+    - |
+      curl --request POST \
+        --header "PRIVATE-TOKEN: ${GITLAB_PIPELINE_TROGGER_TOKEN}" \
+        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel"
+  rules:
+    - if: $DESTROY == true
 
 .cmt-init:
   stage: cmt
