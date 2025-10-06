@@ -1,0 +1,27 @@
+control_plane:
+  hosts:
+    control_plane_1:
+      ansible_host: 46.62.194.122
+      ansible_ssh_user: anab
+      ansible_ssh_private_key_file: /ssh/id_ed25519
+      ansible_ssh_port: 6622
+
+    control_plane_2:
+      ansible_host: 46.62.203.137 
+      ansible_ssh_user: anab
+      ansible_ssh_private_key_file: /ssh/id_ed25519
+      ansible_ssh_port: 6622
+
+    control_plane_3:
+      ansible_host: 95.216.212.226
+      ansible_ssh_user: anab
+      ansible_ssh_private_key_file: /ssh/id_ed25519
+      ansible_ssh_port: 6622
+
+worker_nodes:
+  hosts:
+    worker_1:
+      ansible_host: 23.88.73.167
+      ansible_ssh_user: root
+      ansible_ssh_private_key_file: /ssh/id_ed25519
+      ansible_ssh_port: 22
