@@ -144,7 +144,7 @@ destroy-job-terminate:
         --header "PRIVATE-TOKEN: ${GITLAB_PIPELINE_TROGGER_TOKEN}" \
         "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel"
   rules:
-    - if: '$DESTROY == "true"''
+    - if: '$DESTROY == "true"'
 
 .cmt-init:
   stage: cmt
