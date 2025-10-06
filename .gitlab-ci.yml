@@ -7,7 +7,7 @@ stages:
 re-run:
   stage: build
   when: manual
-  image: alpine:latest
+  image: alpine/curl:latest
   script:
     - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/trigger/pipeline?token=${GITLAB_PIPELINE_TROGGER_TOKEN}&ref=${CI_COMMIT_BRANCH}"
     - |
@@ -64,7 +64,8 @@ tf-lint:
     # - export GITLAB_ACCESS_TOKEN=<YOUR-ACCESS-TOKEN>
     - export TF_STATE_NAME=default
     - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
-    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then echo "" > dns.tf ; fi;
+    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 1 ]; then cat dns-worker.txt >> dns.tf ; fi;
+    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 1 ]; then cat dns-control-plane.txt >> dns.tf ; fi;
   artifacts:
     paths:
       - main/.terraform
@@ -138,16 +139,27 @@ tf-destroy:
     - cat keys/worker_key;
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
     
-    - echo Destroy Triggered - Pipeline Terminated
-    - sleep 20
-    - |
-      curl --request POST \
-        --header "PRIVATE-TOKEN: ${GITLAB_PIPELINE_TROGGER_TOKEN}" \
-        "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel"
+    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat dns-worker.txt >> dns.tf ; fi;
+    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat dns-control-plane.txt >> dns.tf ; fi;
+
+    
   needs:
 #    - tf-init
     - tf-lint
     - tf-validate
+
+destroy-terminate:
+  stage: iac-exec
+  image: alpine/curl:latest
+  script:
+  - echo Destroy Triggered - Pipeline Terminated
+  - sleep 10
+  - |
+    curl --request POST \
+      --header "PRIVATE-TOKEN: ${GITLAB_PIPELINE_TROGGER_TOKEN}" \
+      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel"
+  needs:
+    - tf-destroy
 
 .cmt-init:
   stage: cmt
