@@ -117,13 +117,13 @@ tf-destroy:
   when: manual
   script:
 #    - cd main
-    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev && echo "dns-worker=true" > dns-worker.tfvars || echo "dns-worker=false" > dns-worker.tfvars
-    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev && echo "dns-control-plane=true" > dns-control-plane.tfvars || echo "dns-control-plane=false" > dns-control-plane.tfvars
+    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev && echo "dns-worker=false" > dns-worker.tfvars || echo "dns-worker=true" > dns-worker.tfvars
+    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev && echo "dns-control-plane=flase" > dns-control-plane.tfvars || echo "dns-control-plane=true" > dns-control-plane.tfvars
     - export TF_STATE_NAME=default
     - terraform destroy -var-file=<(cat dns-control-plane.tfvars dns-worker.tfvars) -auto-approve
 
     - cd ..
-    - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
+    - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh" || true
     
 
     

@@ -33,7 +33,7 @@ resource "technitium_record" "worker-node-dns" {
 }
 
 resource "technitium_record" "control-plane-dns" {
-  for_each = { for id, server in hcloud_server.Grp4control-plane-node: id => server if var.dns-control-plane ? true : false}
+  for_each = { for id, server in hcloud_server.Grp4control-plane-node: id => server if !var.dns-control-plane}
   #domain = "${each.value.name}.group-4.doe24.chas-lab.dev"
   domain = "control-plane-${each.key}.group-4.doe24.chas-lab.dev"
   type = "A"
