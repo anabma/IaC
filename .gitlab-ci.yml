@@ -61,11 +61,11 @@ tf-lint:
   before_script:
     - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
     - cd main
-    - export TF_STATE_NAME=default
-    - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
     - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 1 ]; then cat dns-worker.txt >> dns.tf ; fi;
     - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 1 ]; then cat dns-control-plane.txt >> dns.tf ; fi;
     - cat dns.tf
+    - export TF_STATE_NAME=default
+    - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
   artifacts:
     paths:
       - main/.terraform
@@ -120,14 +120,15 @@ tf-destroy:
   when: manual
   script:
 #    - cd main
+    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat main/dns-worker.txt >> dns.tf ; fi;
+    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat main/dns-control-plane.txt >> dns.tf ; fi;
+    - cat main/dns.tf
     - terraform destroy -auto-approve
     - cd ..
 
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
     
-    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat main/dns-worker.txt >> dns.tf ; fi;
-    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat main/dns-control-plane.txt >> dns.tf ; fi;
-    - cat main/dns.tf
+
     
   needs:
 #    - tf-init
