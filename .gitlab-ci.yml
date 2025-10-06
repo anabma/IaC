@@ -101,7 +101,7 @@ tf-apply:
   script:
 #    - cd main
     - cat ../CMT/inventory.yaml
-    - terraform apply -var-file=<(cat main/dns-control-plane.tfvars main/dns-worker.tfvars) -auto-approve
+    - terraform apply -var-file=<(cat dns-control-plane.tfvars dns-worker.tfvars) -auto-approve
     - cat ../CMT/inventory.yaml
   needs:
     - tf-plan
