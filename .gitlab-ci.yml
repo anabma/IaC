@@ -124,9 +124,6 @@ tf-destroy:
 
     - cd ..
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh" || true
-    
-
-    
   needs:
 #    - tf-init
     - tf-lint
