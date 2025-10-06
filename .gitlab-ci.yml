@@ -157,7 +157,7 @@ destroy-terminate:
     # - ls CMT -al
     # - ls main -al .
 
-    - echo "$WORKER_KEY" | base64 -d > keys/key; chmod 600 keys/key;
+    - echo "$SSH_KEY" | base64 -d > keys/key; chmod 600 keys/key;
     - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
     - ls keys -al
 
