@@ -88,7 +88,7 @@ tf-plan:
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
-    - terraform plan
+    - terraform plan -var-file=<(cat main/dns-control-plane.tfvars main/dns-worker.tfvars)
   needs:
 #    - tf-init
     - tf-lint
@@ -101,7 +101,7 @@ tf-apply:
   script:
 #    - cd main
     - cat ../CMT/inventory.yaml
-    - terraform apply -auto-approve
+    - terraform apply -var-file=<(cat main/dns-control-plane.tfvars main/dns-worker.tfvars) -auto-approve
     - cat ../CMT/inventory.yaml
   needs:
     - tf-plan
@@ -122,7 +122,7 @@ tf-destroy:
     - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev && echo "dns-worker=true" > dns-worker.tfvars || true
     - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev && echo "dns-control-plane=true" > dns-control-plane.tfvars  || true
     - export TF_STATE_NAME=default
-    - terraform destroy -auto-approve
+    - terraform destroy -var-file=<(cat main/dns-control-plane.tfvars main/dns-worker.tfvars) -auto-approve
 
     - cd ..
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
