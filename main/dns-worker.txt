@@ -1,6 +1,0 @@
-resource "technitium_record" "worker-node-dns" {
-  domain = "worker-node-1.group-4.doe24.chas-lab.dev"
-  type = "A"
-  value = "23.88.73.167"
-  ttl = 300
-}
