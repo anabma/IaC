@@ -61,21 +61,15 @@ tf-lint:
   before_script:
     - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
     - cd main
-    # - export GITLAB_ACCESS_TOKEN=<YOUR-ACCESS-TOKEN>
     - export TF_STATE_NAME=default
     - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
     - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 1 ]; then cat dns-worker.txt >> dns.tf ; fi;
     - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 1 ]; then cat dns-control-plane.txt >> dns.tf ; fi;
+    - cat dns.tf
   artifacts:
     paths:
       - main/.terraform
       - main/.terraform.lock.hcl
-#    untracked: false
-#    when: on_success
-#    access: all
-#    expire_in: "30 days"
-#  needs:
-#    - tf-lint
   dependencies:
     - tf-lint
 
@@ -88,9 +82,6 @@ tf-validate:
     - terraform validate
   needs:
     - tf-lint
-#   - tf-init
-#  dependencies:
-#   - tf-init
 
 tf-plan:
   extends: ['.tf-init'] 
@@ -103,8 +94,6 @@ tf-plan:
 #    - tf-init
     - tf-lint
     - tf-validate
-#  dependencies:
-#    - tf-init
 
 tf-apply:
   extends: ['.tf-init'] 
@@ -120,8 +109,6 @@ tf-apply:
 #    - tf-init
     - tf-lint
   #  - tf-validate
-#  dependencies:
-#    - tf-init
   artifacts:
     paths:
       - CMT/inventory.yaml
@@ -135,13 +122,12 @@ tf-destroy:
 #    - cd main
     - terraform destroy -auto-approve
     - cd ..
-    - ls keys/;
-    - cat keys/worker_key;
+
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
     
     - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat main/dns-worker.txt >> dns.tf ; fi;
     - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat main/dns-control-plane.txt >> dns.tf ; fi;
-
+    - cat main/dns.tf
     
   needs:
 #    - tf-init
