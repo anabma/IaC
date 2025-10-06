@@ -63,7 +63,6 @@ tf-lint:
     - cd main
     - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then echo "dns-worker=true" > dns-worker.tfvars ; fi;
     - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then echo "dns-control-plane=true" > dns-control-plane.tfvars ; fi;
-    - cat dns.tf
     - export TF_STATE_NAME=default
     - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
   artifacts:
@@ -122,7 +121,6 @@ tf-destroy:
 #    - cd main
     - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then echo "dns-worker=true" > dns-worker.tfvars ; fi;
     - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then echo "dns-control-plane=true" > dns-control-plane.tfvars ; fi;
-    - cat dns.tf
     - terraform destroy -auto-approve
 
     - cd ..
