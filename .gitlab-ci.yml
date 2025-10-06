@@ -137,6 +137,7 @@ tf-destroy:
 
 destroy-job-terminate:
   stage: cmt
+  image: $CI_REGISTRY_IMAGE/utils:latest
   script:
     - echo Destroy Triggered - Pipeline Terminated
     - |
