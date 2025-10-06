@@ -139,8 +139,8 @@ tf-destroy:
     - cat keys/worker_key;
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
     
-    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat dns-worker.txt >> dns.tf ; fi;
-    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat dns-control-plane.txt >> dns.tf ; fi;
+    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat main/dns-worker.txt >> dns.tf ; fi;
+    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev; if [ "$?" = 0 ]; then cat main/dns-control-plane.txt >> dns.tf ; fi;
 
     
   needs:
