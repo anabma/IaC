@@ -1,0 +1,58 @@
+adminUser: admin
+adminPassword: YourSecurePassword123!  #ändra
+
+persistence:
+  enabled: true
+  size: 5Gi
+  storageClassName: local-path
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+    - name: Prometheus
+      type: prometheus
+      url: http://prometheus-server.monitoring.svc.cluster.local
+      access: proxy
+      isDefault: true
+      editable: true
+
+dashboardProviders:
+  dashboardproviders.yaml:
+    apiVersion: 1
+    providers:
+    - name: 'default'
+      orgId: 1
+      folder: ''
+      type: file
+      disableDeletion: false
+      editable: true
+      options:
+        path: /var/lib/grafana/dashboards/default
+
+dashboards:
+  default:
+    kubernetes-cluster-monitoring:
+      gnetId: 7249
+      revision: 1
+      datasource: Prometheus
+    kubernetes-pods-monitoring:
+      gnetId: 6417
+      revision: 1
+      datasource: Prometheus
+    node-exporter-full:
+      gnetId: 1860
+      revision: 31
+      datasource: Prometheus
+    k3s-cluster-monitoring:
+      gnetId: 15282
+      revision: 1
+      datasource: Prometheus
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30300
+
+ingress:
+  enabled: false

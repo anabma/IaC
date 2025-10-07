@@ -5,6 +5,7 @@
   tasks:
     - name: run ping
       ansible.builtin.ping:
+
 - name: k3s deploy mk1
   become: true
   hosts: control_plane_1
@@ -13,6 +14,7 @@
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
         cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init --tls-san control-plane-1.group-4.doe24.chas-lab.dev  --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
+
 - name: k3s deploy step2
   hosts: control_plane_2, control_plane_3
   become: true
@@ -21,6 +23,7 @@
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
         cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }}  sh -s - server --server https://{{ hostvars['control_plane_1'].ansible_host }}:6443 --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
+
 - name: Join worker node
   hosts: worker_1
   become: true
@@ -56,10 +59,6 @@
     - name: Download Helm
       ansible.builtin.shell:
         cmd: curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && chmod 700 get_helm.sh && ./get_helm.sh
-#   - name: install nginx
-#     ansible.builtin.shell:
-#       cmd: 
-#         - helm repo add bitnami https://charts.bitnami.com/bitnami && export KUBECONFIG=/etc/rancher/k3s/k3s.yaml && helm install nginx bitnami/nginx 
 
 - name: Install SealedSecrets with Helm
   become: true
@@ -85,65 +84,177 @@
   become: true
   hosts: control_plane_1
   tasks:
-  - name: install ArgoCD
-    ansible.builtin.shell:
-      cmd: |
-        kubectl create namespace argocd
-        kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-    args:
-      creates: /etc/rancher/k3s/argocd-installed.marker
-    register: argocd_install
+    - name: install ArgoCD
+      ansible.builtin.shell:
+        cmd: |
+          kubectl create namespace argocd
+          kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+      args:
+        creates: /etc/rancher/k3s/argocd-installed.marker
+      register: argocd_install
     
-  - name: Create marker file
-    ansible.builtin.file:
-      path: /etc/rancher/k3s/argocd-installed.marker
-      state: touch
-      mode: '0644'
-    when: argocd_install.changed
+    - name: Create marker file
+      ansible.builtin.file:
+        path: /etc/rancher/k3s/argocd-installed.marker
+        state: touch
+        mode: '0644'
+      when: argocd_install.changed
 
-  - name: Wait for ArgoCD deployments to be ready
-    ansible.builtin.shell:
-      cmd: |
-        kubectl wait --for=condition=available --timeout=300s \
-          deployment/argocd-server \
-          deployment/argocd-repo-server \
-          -n argocd
-    retries: 3
-    delay: 10
-    register: wait
-    until: wait.rc == 0
+    - name: Wait for ArgoCD deployments to be ready
+      ansible.builtin.shell:
+        cmd: |
+          kubectl wait --for=condition=available --timeout=300s \
+            deployment/argocd-server \
+            deployment/argocd-repo-server \
+            -n argocd
+      retries: 3
+      delay: 10
+      register: wait
+      until: wait.rc == 0
 
-  - name: Install ArgoCD CLI
-    ansible.builtin.shell:
-      cmd: |
-        VERSION=$(curl -L -s https://raw.githubusercontent.com/argoproj/argo-cd/stable/VERSION)
-        curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/download/v$VERSION/argocd-linux-amd64
-        install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
-        rm argocd-linux-amd64
-    args:
-      creates: /usr/local/bin/argocd
+    - name: Install ArgoCD CLI
+      ansible.builtin.shell:
+        cmd: |
+          VERSION=$(curl -L -s https://raw.githubusercontent.com/argoproj/argo-cd/stable/VERSION)
+          curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/download/v$VERSION/argocd-linux-amd64
+          install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
+          rm argocd-linux-amd64
+      args:
+        creates: /usr/local/bin/argocd
 
-  - name: Start port-forward in background
-    ansible.builtin.shell:
-      cmd: |
-        nohup kubectl port-forward svc/argocd-server -n argocd 8080:443 --address 127.0.0.1 > /tmp/port-forward.log 2>&1 &
-        sleep 2
-    async: 15
-    poll: 0
-    register: port_forward_job
+    - name: Start port-forward in background
+      ansible.builtin.shell:
+        cmd: |
+          nohup kubectl port-forward svc/argocd-server -n argocd 8080:443 --address 127.0.0.1 > /tmp/port-forward.log 2>&1 &
+          sleep 2
+      async: 15
+      poll: 0
+      register: port_forward_job
 
-  - name: Wait for port-forward to be ready
-    ansible.builtin.wait_for:
-      port: 8080
-      host: 127.0.0.1
-      delay: 2
-      timeout: 30
+    - name: Wait for port-forward to be ready
+      ansible.builtin.wait_for:
+        port: 8080
+        host: 127.0.0.1
+        delay: 2
+        timeout: 30
       
-  - name: Get ArgoCD initial password
-    ansible.builtin.shell:
-      cmd: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
-    register: argocd_password
+    - name: Get ArgoCD initial password
+      ansible.builtin.shell:
+        cmd: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+      register: argocd_password
     
-  - name: Login to ArgoCD
-    ansible.builtin.shell:
-      cmd: argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure
+    - name: Login to ArgoCD
+      ansible.builtin.shell:
+        cmd: argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure
+
+# MONITORING STACK - PROMETHEUS & GRAFANA
+- name: Install Prometheus and Grafana Monitoring
+  become: true
+  hosts: control_plane_1
+  tasks:
+    - name: Create monitoring namespace
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl create namespace monitoring || true
+
+    - name: Add Prometheus Helm repo
+      ansible.builtin.shell:
+        cmd: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo update
+
+    - name: Add Grafana Helm repo
+      ansible.builtin.shell:
+        cmd: |
+          helm repo add grafana https://grafana.github.io/helm-charts
+          helm repo update
+
+    - name: Copy Prometheus values file
+      ansible.builtin.copy:
+        src: files/prometheus-values.yml
+        dest: /tmp/prometheus-values.yml
+
+    - name: Copy Grafana values file
+      ansible.builtin.copy:
+        src: files/grafana-values.yml
+        dest: /tmp/grafana-values.yml
+
+    - name: Install Prometheus
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          helm upgrade --install prometheus prometheus-community/prometheus \
+            --namespace monitoring \
+            --values /tmp/prometheus-values.yml \
+            --wait \
+            --timeout 10m
+
+    - name: Wait for Prometheus to be ready
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl wait --for=condition=available --timeout=300s \
+            deployment/prometheus-server -n monitoring
+      retries: 3
+      delay: 10
+      register: prometheus_wait
+      until: prometheus_wait.rc == 0
+
+    - name: Install Grafana
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          helm upgrade --install grafana grafana/grafana \
+            --namespace monitoring \
+            --values /tmp/grafana-values.yml \
+            --wait \
+            --timeout 10m
+
+    - name: Wait for Grafana to be ready
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl wait --for=condition=available --timeout=300s \
+            deployment/grafana -n monitoring
+      retries: 3
+      delay: 10
+      register: grafana_wait
+      until: grafana_wait.rc == 0
+
+    - name: Get Grafana NodePort
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl get svc grafana -n monitoring -o jsonpath='{.spec.ports[0].nodePort}'
+      register: grafana_nodeport
+
+    - name: Get Prometheus NodePort
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl get svc prometheus-server -n monitoring -o jsonpath='{.spec.ports[0].nodePort}'
+      register: prometheus_nodeport
+
+    - name: Display Monitoring Stack Information
+      ansible.builtin.debug:
+        msg:
+          - "=========================================="
+          - "   MONITORING STACK DEPLOYED SUCCESSFULLY"
+          - "=========================================="
+          - ""
+          - "GRAFANA DASHBOARD:"
+          - "  URL: http://{{ hostvars['control_plane_1'].ansible_host }}:{{ grafana_nodeport.stdout }}"
+          - "  Username: admin"
+          - "  Password: YourSecurePassword123!"
+          - ""
+          - "PROMETHEUS:"
+          - "  URL: http://{{ hostvars['control_plane_1'].ansible_host }}:{{ prometheus_nodeport.stdout }}"
+          - ""
+          - "Pre-installed Grafana Dashboards:"
+          - "  - Kubernetes Cluster Monitoring (ID: 7249)"
+          - "  - Kubernetes Pods Monitoring (ID: 6417)"
+          - "  - Node Exporter Full (ID: 1860)"
+          - "  - K3s Cluster Monitoring (ID: 15282)"
+          - ""
+          - "=========================================="
