@@ -46,7 +46,7 @@ users:
       - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBahGUAt+upagzX0mcMZTyoXxwYpEp4QNB2zSA1nbsyf"
 write_files:
   - content: |
-      AllowUsers gg ml otilija kia anab is
+      AllowUsers gg ml otilija kia anab is grp4
       PermitRootLogin no
       PasswordAuthentication no
       Port 6622
