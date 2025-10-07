@@ -45,7 +45,7 @@ resource "technitium_record" "control-plane-dns" {
 
 output "dnss" {
   value = [
-    "dns-worker: ${var.dns-worker}",
-    "dns-control-plane: ${var.dns-control-plane}" 
+    "dns-worker exsists: ${var.dns-worker}",
+    "dns-control-plane exsists: ${var.dns-control-plane}" 
   ]
 }
