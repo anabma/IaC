@@ -2,6 +2,7 @@
 - name: ping_pong
   hosts: all
   #gathering_facts: false
+  max_fail_percentage: 0
   tasks:
     - name: run ping
       ansible.builtin.ping:
