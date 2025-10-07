@@ -119,8 +119,8 @@ tf-destroy:
 #    - cd main
 #    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev && echo "dns-worker=false" > dns-worker.tfvars || echo "dns-worker=true" > dns-worker.tfvars
 #    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev && echo "dns-control-plane=false" > dns-control-plane.tfvars || echo "dns-control-plane=true" > dns-control-plane.tfvars
-    - echo "dns-worker=true" > dns-worker.tfvars
-    - echo "dns-control-plane=true" > dns-control-plane.tfvars
+    - echo "dns-worker=false" > dns-worker.tfvars
+    - echo "dns-control-plane=false" > dns-control-plane.tfvars
     - export TF_STATE_NAME=default
     - terraform destroy -var-file=<(cat dns-control-plane.tfvars dns-worker.tfvars) -auto-approve
 
@@ -136,8 +136,7 @@ destroy-terminate:
   image: alpine/curl:latest
   script:
   - echo Destroy Triggered - Pipeline Terminated
-  - sleep 10
-  - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}" 
+  - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}"
 
   needs:
     - tf-destroy

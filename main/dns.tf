@@ -25,7 +25,7 @@ variable "dns-worker" {
 ###DNS RECORDS; TOGGLE IF EXSISTS
 ###
 resource "technitium_record" "worker-node-dns" {
-  count = var.dns-worker ? 0 : 1
+  count = !var.dns-worker ? 1 : 0
   domain = "worker-node-1.group-4.doe24.chas-lab.dev"
   type = "A"
   value = "23.88.73.167"
@@ -42,3 +42,10 @@ resource "technitium_record" "control-plane-dns" {
 }
 ###
 ###DNS RECORDS END
+
+output "dnss" {
+  value = [
+    "dns-worker: ${var.dns-worker}",
+    "dns-control-plane: ${var.dns-control-plane}" 
+  ]
+}
