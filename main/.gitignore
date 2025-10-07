@@ -7,3 +7,4 @@ terraform.tfvars
 !dns-control-plane.tfvars
 
 kubekonfig.yaml
+kubeconfig.yaml
