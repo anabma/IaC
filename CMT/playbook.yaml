@@ -152,5 +152,4 @@
   
   - name: ArgoCD list apps
     ansible.builtin.shell:
-      cmd:
-        - argocd app list
+      cmd: argocd app list
