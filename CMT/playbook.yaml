@@ -147,4 +147,10 @@
     
   - name: Login to ArgoCD
     ansible.builtin.shell:
-      cmd: argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure
+      cmd: |
+        argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure &&
+        echo "{{ argocd_password.stdout }}" > argoadmin.pw
+  
+  - name: ArgoCD list apps
+    ansible.builtin.shell:
+      cmd: argocd app list
