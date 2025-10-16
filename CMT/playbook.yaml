@@ -147,8 +147,8 @@
       ansible.builtin.shell:
         cmd: argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure
 
-# MONITORING STACK - PROMETHEUS & GRAFANA
-- name: Install Prometheus and Grafana Monitoring
+# MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS
+- name: Install Prometheus and Grafana Monitoring with Discord Alerts
   become: true
   hosts: control_plane_1
   tasks:
@@ -180,7 +180,7 @@
         src: files/grafana-values.yml
         dest: /tmp/grafana-values.yml
 
-    - name: Install Prometheus
+    - name: Install Prometheus with Alertmanager and Discord webhook
       ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
@@ -200,6 +200,17 @@
       delay: 10
       register: prometheus_wait
       until: prometheus_wait.rc == 0
+
+    - name: Wait for Alertmanager to be ready
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl wait --for=condition=available --timeout=300s \
+            deployment/prometheus-alertmanager -n monitoring
+      retries: 3
+      delay: 10
+      register: alertmanager_wait
+      until: alertmanager_wait.rc == 0
 
     - name: Install Grafana
       ansible.builtin.shell:
@@ -236,11 +247,19 @@
           kubectl get svc prometheus-server -n monitoring -o jsonpath='{.spec.ports[0].nodePort}'
       register: prometheus_nodeport
 
+    - name: Get Alertmanager NodePort
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl get svc prometheus-alertmanager -n monitoring -o jsonpath='{.spec.ports[0].nodePort}'
+      register: alertmanager_nodeport
+
     - name: Display Monitoring Stack Information
       ansible.builtin.debug:
         msg:
           - "=========================================="
           - "   MONITORING STACK DEPLOYED SUCCESSFULLY"
+          - "   WITH DISCORD ALERTS ENABLED!"
           - "=========================================="
           - ""
           - "GRAFANA DASHBOARD:"
@@ -251,10 +270,86 @@
           - "PROMETHEUS:"
           - "  URL: http://{{ hostvars['control_plane_1'].ansible_host }}:{{ prometheus_nodeport.stdout }}"
           - ""
+          - "ALERTMANAGER:"
+          - "  URL: http://{{ hostvars['control_plane_1'].ansible_host }}:{{ alertmanager_nodeport.stdout }}"
+          - ""
+          - "DISCORD ALERTS:"
+          - "  Webhook configured and ready"
+          - "  Alerts will be sent to your Discord channel"
+          - ""
           - "Pre-installed Grafana Dashboards:"
           - "  - Kubernetes Cluster Monitoring (ID: 7249)"
           - "  - Kubernetes Pods Monitoring (ID: 6417)"
           - "  - Node Exporter Full (ID: 1860)"
           - "  - K3s Cluster Monitoring (ID: 15282)"
+          - ""
+          - "Active Alert Rules:"
+          - "  - HighMemoryUsage (>90%)"
+          - "  - HighCPUUsage (>80%)"
+          - "  - PodCrashLooping"
+          - "  - NodeNotReady"
+          - "  - PodNotReady"
+          - "  - DeploymentReplicasMismatch"
+          - "  - PersistentVolumeSpaceRunningLow (<10%)"
+          - "  - ContainerKilled (OOM)"
+          - ""
+          - "=========================================="
+
+# TEST DISCORD ALERTING
+- name: Test Discord Alerting System
+  become: true
+  hosts: control_plane_1
+  tasks:
+    - name: Create test pod to trigger memory alert
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          cat <<EOF | kubectl apply -f -
+          apiVersion: v1
+          kind: Pod
+          metadata:
+            name: memory-alert-test
+            namespace: default
+          spec:
+            containers:
+            - name: memory-stress
+              image: polinux/stress
+              resources:
+                limits:
+                  memory: "100Mi"
+                requests:
+                  memory: "50Mi"
+              command: ["stress"]
+              args: ["--vm", "1", "--vm-bytes", "95M", "--vm-hang", "1"]
+          EOF
+      ignore_errors: yes
+    
+    - name: Wait for alert to trigger
+      ansible.builtin.pause:
+        seconds: 10
+        prompt: "Waiting for metrics to be collected..."
+
+    - name: Display test information
+      ansible.builtin.debug:
+        msg:
+          - "=========================================="
+          - "   DISCORD ALERT TEST INITIATED"
+          - "=========================================="
+          - ""
+          - "A test pod 'memory-alert-test' has been created"
+          - "that uses high memory to trigger an alert."
+          - ""
+          - "Expected behavior:"
+          - "  1. Prometheus will collect metrics (~15 seconds)"
+          - "  2. Alert will fire after 5 minutes of high usage"
+          - "  3. Alertmanager will send to Discord webhook"
+          - "  4. You should see an alert in your Discord channel"
+          - ""
+          - "To check alert status:"
+          - "  Alertmanager UI: http://{{ hostvars['control_plane_1'].ansible_host }}:{{ alertmanager_nodeport.stdout }}"
+          - "  Prometheus Alerts: http://{{ hostvars['control_plane_1'].ansible_host }}:{{ prometheus_nodeport.stdout }}/alerts"
+          - ""
+          - "To clean up test pod:"
+          - "  kubectl delete pod memory-alert-test -n default"
           - ""
           - "=========================================="
