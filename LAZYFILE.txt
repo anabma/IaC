@@ -53,3 +53,6 @@ docker run --rm -e HCLOUD_TOKEN="r3Z3JslDeCmBnsTycKH7BGcX2vaLnUgEZaaBIjHZkyONbm3
 
 #WORKERNODE REINSTALL k3s
 ssh root@23.88.73.167 -p 22 -i ./keys/grp4wk -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh"
+
+#ARGOCD MAP URL TO LOCALHOST
+ssh user@ip -p 6622 -i ./keys/grp4 -o StrictHostKeyChecking=no -L 8080:localhost:8080
