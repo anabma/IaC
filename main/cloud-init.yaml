@@ -31,7 +31,7 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     shell: /bin/bash
     ssh_authorized_keys:
-      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmmdkgTbA2LetM1OLrp2S"
   - name: is
     groups: users, admin
     sudo: ALL=(ALL) NOPASSWD:ALL
