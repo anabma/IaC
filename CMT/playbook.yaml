@@ -193,6 +193,7 @@
           helm upgrade --install grafana grafana/grafana \
             --namespace monitoring \
             --values /tmp/grafana-values.yml \
+            --set adminPassword="{{ grafana_password }}" \
             --wait --timeout 10m
 
     - name: Get NodePorts

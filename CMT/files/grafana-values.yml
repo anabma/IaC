@@ -1,5 +1,4 @@
 adminUser: admin
-adminPassword: YourSecurePassword1234! #ändra detta
 
 persistence:
   enabled: true
