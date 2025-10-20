@@ -157,7 +157,7 @@ destroy-terminate:
 
     - export ANSIBLE_HOST_KEY_CHECKING=False
 
-cmt:
+cmt-server-setup:
   extends: ['.cmt-init']
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
@@ -165,3 +165,12 @@ cmt:
     - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook.yaml -vv
   needs:
     - tf-apply
+
+cmt-argo-setup:
+  extends: ['.cmt-init']
+  stage: cmt
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+    - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook-argo.yaml -vv
+  needs:
+    - cmt-server-setup
