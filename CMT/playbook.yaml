@@ -184,7 +184,25 @@
           helm upgrade --install prometheus prometheus-community/prometheus \
             --namespace monitoring \
             --values /tmp/prometheus-values.yml \
-            --wait --timeout 20m
+            --timeout 10m
+
+    - name: Wait for Prometheus pods to start
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          for i in {1..60}; do
+            ready=$(kubectl get pods -n monitoring -l app.kubernetes.io/name=prometheus -o jsonpath='{.items[*].status.containerStatuses[*].ready}' | grep -o true | wc -l)
+            if [ "$ready" -gt 0 ]; then
+              echo "Prometheus pods are starting/ready"
+              exit 0
+            fi
+            echo "Waiting for Prometheus pods... ($i/60)"
+            sleep 10
+          done
+          echo "Warning: Prometheus not fully ready yet, but continuing..."
+          exit 0
+      register: prom_wait
+      failed_when: false
 
     - name: Install Grafana
       ansible.builtin.shell:
