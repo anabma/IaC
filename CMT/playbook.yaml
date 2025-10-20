@@ -153,7 +153,7 @@
       cmd: argocd app list
 
 
-# MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS
+# MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS!
 - name: Install Monitoring Stack
   become: true
   hosts: control_plane_1
