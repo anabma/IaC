@@ -184,7 +184,7 @@
           helm upgrade --install prometheus prometheus-community/prometheus \
             --namespace monitoring \
             --values /tmp/prometheus-values.yml \
-            --wait --timeout 10m
+            --wait --timeout 15m
 
     - name: Install Grafana
       ansible.builtin.shell:
@@ -194,7 +194,7 @@
             --namespace monitoring \
             --values /tmp/grafana-values.yml \
             --set adminPassword="{{ grafana_password }}" \
-            --wait --timeout 10m
+            --wait --timeout 5m
 
     - name: Get NodePorts
       ansible.builtin.shell:
