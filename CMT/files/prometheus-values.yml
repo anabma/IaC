@@ -1,103 +1,82 @@
 server:
   persistentVolume:
-    enabled: true
-    size: 5Gi
-  retention: "7d"
+    enabled: false  
+  retention: "2h"  
   resources:  
     limits:
-      cpu: 500m
-      memory: 1Gi
-    requests:
-      cpu: 250m
+      cpu: 300m
       memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
   service:
     type: NodePort
     nodePort: 30900
 
 global:
-  scrape_interval: 30s
-  evaluation_interval: 30s
+  scrape_interval: 60s  
+  evaluation_interval: 60s
 
 alertmanager:
   enabled: true
   persistentVolume:
-    enabled: true
-    size: 1Gi
-  resources:  # NYTT
+    enabled: false 
+  resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
-    requests:
       cpu: 100m
       memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
   service:
     type: NodePort
     nodePort: 30903
   config:
     global:
       resolve_timeout: 5m
-    
     route:
-      group_by: ['alertname', 'cluster', 'service']
+      group_by: ['alertname']
       group_wait: 10s
       group_interval: 10s
       repeat_interval: 12h
       receiver: 'discord-webhook'
-    
     receivers:
       - name: 'discord-webhook'
         webhook_configs:
           - url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn/slack'
             send_resolved: true
-            http_config:
-              follow_redirects: true
 
 pushgateway:
   enabled: false
 
 nodeExporter:
-  enabled: true
-  resources:  
-    limits:
-      cpu: 200m
-      memory: 128Mi
-    requests:
-      cpu: 100m
-      memory: 64Mi
+  enabled: false  
 
 kubeStateMetrics:
   enabled: true
-  resources: 
+  resources:
     limits:
-      cpu: 200m
-      memory: 256Mi
-    requests:
       cpu: 100m
       memory: 128Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
 
 serverFiles:
   alerting_rules.yml:
     groups:
-      - name: kubernetes_alerts
-        interval: 30s
+      - name: basic_alerts
+        interval: 60s
         rules:
           - alert: HighMemoryUsage
-            expr: (sum(container_memory_working_set_bytes{container!=""}) by (pod, namespace) / sum(container_spec_memory_limit_bytes{container!=""}) by (pod, namespace)) > 0.9
+            expr: (container_memory_working_set_bytes{container!=""} / container_spec_memory_limit_bytes{container!=""}) > 0.9
             for: 2m
             labels:
               severity: warning
             annotations:
-              summary: "High memory usage detected"
-              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is using more than 90% of its memory limit"
-          
-          - alert: HighCPUUsage
-            expr: sum(rate(container_cpu_usage_seconds_total{container!=""}[5m])) by (pod, namespace) > 0.8
-            for: 5m
-            labels:
-              severity: warning
-            annotations:
-              summary: "High CPU usage detected"
-              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has high CPU usage (>80%)"
+              summary: "High memory"
+              description: "Pod {{ $labels.pod }} memory high"
           
           - alert: PodCrashLooping
             expr: rate(kube_pod_container_status_restarts_total[15m]) > 0
@@ -105,123 +84,13 @@ serverFiles:
             labels:
               severity: critical
             annotations:
-              summary: "Pod is crash looping"
-              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is restarting frequently"
-          
-          - alert: NodeNotReady
-            expr: kube_node_status_condition{condition="Ready",status="true"} == 0
-            for: 3m
-            labels:
-              severity: critical
-            annotations:
-              summary: "Kubernetes node not ready"
-              description: "Node {{ $labels.node }} has been unready for more than 5 minutes"
-          
-          - alert: PodNotReady
-            expr: kube_pod_status_phase{phase!~"Running|Succeeded"} > 0
-            for: 10m
-            labels:
-              severity: warning
-            annotations:
-              summary: "Pod not in Running state"
-              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is in {{ $labels.phase }} state for more than 10 minutes"
-          
-          - alert: DeploymentReplicasMismatch
-            expr: kube_deployment_spec_replicas != kube_deployment_status_replicas_available
-            for: 5m
-            labels:
-              severity: warning
-            annotations:
-              summary: "Deployment replicas mismatch"
-              description: "Deployment {{ $labels.deployment }} in namespace {{ $labels.namespace }} has mismatched replicas"
-          
-          - alert: PersistentVolumeSpaceRunningLow
-            expr: (kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes) < 0.1
-            for: 5m
-            labels:
-              severity: warning
-            annotations:
-              summary: "Persistent Volume space running low"
-              description: "PVC {{ $labels.persistentvolumeclaim }} in namespace {{ $labels.namespace }} has less than 10% free space"
-          
-          - alert: ContainerKilled
-            expr: kube_pod_container_status_terminated_reason{reason="OOMKilled"} > 0
-            labels:
-              severity: warning
-            annotations:
-              summary: "Container killed due to OOM"
-              description: "Container {{ $labels.container }} in pod {{ $labels.pod }} was killed due to OOM (Out of Memory)"
+              summary: "Pod crashing"
+              description: "Pod {{ $labels.pod }} restarting"
 
   prometheus.yml:
     rule_files:
       - /etc/config/alerting_rules.yml
-    
     alerting:
       alertmanagers:
         - static_configs:
-            - targets:
-                - alertmanager:9093
-    
-    scrape_configs:
-      - job_name: 'kubernetes-apiservers'
-        kubernetes_sd_configs:
-          - role: endpoints
-        scheme: https
-        tls_config:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-        relabel_configs:
-          - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
-            action: keep
-            regex: default;kubernetes;https
-      
-      - job_name: 'kubernetes-nodes'
-        kubernetes_sd_configs:
-          - role: node
-        scheme: https
-        tls_config:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-        relabel_configs:
-          - action: labelmap
-            regex: __meta_kubernetes_node_label_(.+)
-      
-      - job_name: 'kubernetes-pods'
-        kubernetes_sd_configs:
-          - role: pod
-        relabel_configs:
-          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
-            action: keep
-            regex: true
-          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
-            action: replace
-            target_label: __metrics_path__
-            regex: (.+)
-          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
-            action: replace
-            regex: ([^:]+)(?::\d+)?;(\d+)
-            replacement: $1:$2
-            target_label: __address__
-      
-      - job_name: 'kubernetes-services'
-        kubernetes_sd_configs:
-          - role: service
-        metrics_path: /probe
-        params:
-          module: [http_2xx]
-        relabel_configs:
-          - source_labels: [__meta_kubernetes_service_annotation_prometheus_io_probe]
-            action: keep
-            regex: true
-          - source_labels: [__address__]
-            target_label: __param_target
-          - target_label: __address__
-            replacement: blackbox-exporter:9115
-          - source_labels: [__param_target]
-            target_label: instance
-          - action: labelmap
-            regex: __meta_kubernetes_service_label_(.+)
-          - source_labels: [__meta_kubernetes_namespace]
-            target_label: kubernetes_namespace
-          - source_labels: [__meta_kubernetes_service_name]
-            target_label: kubernetes_name
+            - targets: ['alertmanager:9093']
