@@ -25,7 +25,7 @@ re-run:
   script:
 #    - mkdir -p docker/utils
 #    - cd docker/utils
-    - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push .
+    - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push ./Docker
   
 
 build-utils-auto:
@@ -35,10 +35,10 @@ build-utils-auto:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes: 
-        - Dockerfile
+        - Docker/Dockerfile
     - if: $CI_COMMIT_BRANCH == "ml-pipeline"
       changes: 
-        - Dockerfile
+        - Docker/Dockerfile
 
 build-utils-manual:
   extends: ['.build-utils']
