@@ -90,7 +90,3 @@ serverFiles:
   prometheus.yml:
     rule_files:
       - /etc/config/alerting_rules.yml
-    alerting:
-      alertmanagers:
-        - static_configs:
-            - targets: ['alertmanager:9093']
