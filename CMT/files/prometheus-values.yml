@@ -1,8 +1,8 @@
 server:
   persistentVolume:
-    enabled: false  
-  retention: "2h"  
-  resources:  
+    enabled: true  
+    size: 5Gi
+  retention: "7d"  
     limits:
       cpu: 300m
       memory: 512Mi
@@ -20,7 +20,8 @@ global:
 alertmanager:
   enabled: true
   persistentVolume:
-    enabled: false 
+    enabled: true  
+    size: 2Gi
   resources:
     limits:
       cpu: 100m
@@ -47,10 +48,17 @@ alertmanager:
             send_resolved: true
 
 pushgateway:
-  enabled: false
+  enabled: false  
 
 nodeExporter:
-  enabled: false  
+  enabled: true  
+  resources:
+    limits:
+      cpu: 200m
+      memory: 128Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
 
 kubeStateMetrics:
   enabled: true
@@ -67,26 +75,41 @@ serverFiles:
   alerting_rules.yml:
     groups:
       - name: basic_alerts
-        interval: 60s
+        interval: 30s
         rules:
-          - alert: HighMemoryUsage
-            expr: (container_memory_working_set_bytes{container!=""} / container_spec_memory_limit_bytes{container!=""}) > 0.9
-            for: 2m
+          - alert: HighPodMemory
+            expr: |
+              sum(container_memory_working_set_bytes{pod!="",container!=""}) by (pod, namespace) / 
+              sum(container_spec_memory_limit_bytes{pod!="",container!=""}) by (pod, namespace) > 0.85
+            for: 1m
             labels:
               severity: warning
             annotations:
-              summary: "High memory"
-              description: "Pod {{ $labels.pod }} memory high"
+              summary: "Pod {{ $labels.pod }} high memory"
+              description: "Pod {{ $labels.pod }} in {{ $labels.namespace }} using >85% memory"
           
-          - alert: PodCrashLooping
-            expr: rate(kube_pod_container_status_restarts_total[15m]) > 0
-            for: 2m
+          - alert: PodRestarting
+            expr: increase(kube_pod_container_status_restarts_total[10m]) > 0
+            for: 1m
             labels:
-              severity: critical
+              severity: warning
             annotations:
-              summary: "Pod crashing"
-              description: "Pod {{ $labels.pod }} restarting"
+              summary: "Pod {{ $labels.pod }} restarting"
+              description: "Pod {{ $labels.pod }} has restarted"
+          
+          - alert: TestAlert
+            expr: vector(1)
+            for: 30s
+            labels:
+              severity: info
+            annotations:
+              summary: "Test alert - always firing"
+              description: "This alert always fires to test Discord webhook"
 
   prometheus.yml:
     rule_files:
       - /etc/config/alerting_rules.yml
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: ['alertmanager:9093']
