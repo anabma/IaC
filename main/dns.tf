@@ -2,50 +2,52 @@ terraform {
   required_version = "1.12.2"
 }
 
-### VARIABLES ###
-variable "technitium_token" {
+variable "Key_name" {
   type        = string
   sensitive   = true
 }
+variable "Key_algorithm" {
+  type        = string
+  sensitive   = true
+}
+variable "Key_secret" {
+  type        = string
+  sensitive   = true
+}
+#variable "server_name" {
+#  type        = string
+#  sensitive   = true
+#}
 
-### PROVIDERS ###
-provider "technitium" {
-  url = "http://ns1.chas-lab.dev"
-  token = var.technitium_token
+provider "dns" {
+  update {
+    server        = "ns1.chas-lab.dev"
+    key_name      = var.Key_name
+    key_algorithm = var.Key_algorithm
+    key_secret    = var.Key_secret
+  }
 }
 
-variable "dns-control-plane" {
-  type = bool
-}
-
-variable "dns-worker" {
-  type = bool
-}
-
-###DNS RECORDS; TOGGLE IF EXSISTS
-###
-resource "technitium_record" "worker-node-dns" {
-  count = !var.dns-worker ? 1 : 0
-  domain = "worker-node-1.group-4.doe24.chas-lab.dev"
-  type = "A"
-  value = "23.88.73.167"
-  ttl = 300
-}
-
-resource "technitium_record" "control-plane-dns" {
-  for_each = { for id, server in hcloud_server.Grp4control-plane-node: id => server if !var.dns-control-plane}
-  #domain = "${each.value.name}.group-4.doe24.chas-lab.dev"
-  domain = "control-plane-${each.key}.group-4.doe24.chas-lab.dev"
-  type = "A"
-  value = each.value.ipv4_address
-  ttl = 300
-}
-###
-###DNS RECORDS END
-
-output "dnss" {
-  value = [
-    "dns-worker exsists: ${var.dns-worker}",
-    "dns-control-plane exsists: ${var.dns-control-plane}" 
+resource "dns_a_record_set" "worker-node-dns" {
+  zone = "group-4.doe24.chas-lab.dev."
+  name = "worker-node-1"
+  addresses = [
+    "23.88.73.167"
   ]
+  ttl = 300
 }
+
+resource "dns_a_record_set" "control-plane-dns" {
+  for_each = { for id, server in hcloud_server.Grp4control-plane-node: id => server }
+  zone = "group-4.doe24.chas-lab.dev."
+  name = "control-plane-${each.key}"
+  addresses = [ each.value.ipv4_address ]
+  ttl = 300
+}
+
+#output "dnss" {
+#  value = [
+#    "dns-worker: ${ tostring(dns_a_record_set.worker-node-dns) }",
+#    "dns-control-plane: ${ tostring(dns_a_record_set.control-plane-dns) }" 
+#  ]
+#}
