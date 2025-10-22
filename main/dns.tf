@@ -1,3 +1,6 @@
+terraform {
+  required_version = "1.12.2"
+}
 
 variable "Key_name" {
   type        = string
