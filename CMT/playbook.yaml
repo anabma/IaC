@@ -83,7 +83,35 @@
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
             --namespace kube-system --create-namespace
+- name: Install cert-manager
+  become: true
+  hosts: control_plane_1
+  tasks:
+    - name: Add jetstack Helm repo
+      ansible.builtin.shell:
+        cmd: |
+          helm repo add jetstack https://charts.jetstack.io
+          helm repo update
 
+    - name: Install cert-manager
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          helm upgrade --install cert-manager jetstack/cert-manager \
+            --namespace cert-manager \
+            --create-namespace \
+            --set crds.enabled=true \
+            --wait --timeout 5m
+
+    - name: Wait for cert-manager to be ready
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl wait --for=condition=available --timeout=300s \
+            deployment/cert-manager \
+            deployment/cert-manager-webhook \
+            deployment/cert-manager-cainjector \
+            -n cert-manager
 #CLAUDE FIX v2
 - name: ArgoCD kubectl setup
   become: true
