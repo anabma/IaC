@@ -12,8 +12,6 @@ re-run:
     - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/trigger/pipeline?token=${GITLAB_PIPELINE_TROGGER_TOKEN}&ref=${CI_COMMIT_BRANCH}"
     - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}" 
 
-
-
 .build-utils:
   stage: build
   image: docker
@@ -42,6 +40,11 @@ build-utils-auto:
 
 build-utils-manual:
   extends: ['.build-utils']
+  stage: build
+  image: docker
+  when: manual
+
+build-skip:
   stage: build
   image: docker
   when: manual
