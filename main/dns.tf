@@ -44,7 +44,7 @@ resource "dns_a_record_set" "control-plane-dns" {
 
 output "dnss" {
   value = [
-    "dns-worker: ${dns_a_record_set.worker-node-dns.addresses}",
-    "dns-control-plane: ${dns_a_record_set.control-plane-dns[*].addresses}" 
+    "dns-worker: ${dns_a_record_set.worker-node-dns}",
+    "dns-control-plane: ${dns_a_record_set.control-plane-dns}" 
   ]
 }
