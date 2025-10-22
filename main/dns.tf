@@ -18,7 +18,7 @@ variable "Key_secret" {
 
 provider "dns" {
   update {
-    server        = "http://ns1.chas-lab.dev"
+    server        = "https://ns1.chas-lab.dev"
     key_name      = var.Key_name
     key_algorithm = var.Key_algorithm
     key_secret    = var.Key_secret
