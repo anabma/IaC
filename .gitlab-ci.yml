@@ -48,6 +48,8 @@ build-skip:
   stage: build
   image: docker
   when: manual
+  script:
+    - echo "skip"
 
 tf-lint:
   stage: iac-init
