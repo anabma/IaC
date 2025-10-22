@@ -26,7 +26,7 @@ provider "dns" {
 }
 
 resource "dns_a_record_set" "worker-node-dns" {
-  zone = "group-4.doe24.chas-lab.dev"
+  zone = "group-4.doe24.chas-lab.dev."
   name = "worker-node-1"
   addresses = [
     "23.88.73.167"
@@ -36,7 +36,7 @@ resource "dns_a_record_set" "worker-node-dns" {
 
 resource "dns_a_record_set" "control-plane-dns" {
   for_each = { for id, server in hcloud_server.Grp4control-plane-node: id => server }
-  zone = "group-4.doe24.chas-lab.dev"
+  zone = "group-4.doe24.chas-lab.dev."
   name = "control-plane-${each.key}"
   addresses = each.value.ipv4_address
   ttl = 300
