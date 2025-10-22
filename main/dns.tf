@@ -38,7 +38,7 @@ resource "dns_a_record_set" "control-plane-dns" {
   for_each = { for id, server in hcloud_server.Grp4control-plane-node: id => server }
   zone = "group-4.doe24.chas-lab.dev."
   name = "control-plane-${each.key}"
-  addresses = toset(each.value.ipv4_address)
+  addresses = [ each.value.ipv4_address ]
   ttl = 300
 }
 
