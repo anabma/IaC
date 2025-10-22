@@ -14,7 +14,7 @@
     - name: Init k3s mk1
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
-        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init --tls-san control-plane-1.group-4.doe24.chas-lab.dev  --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init --tls-san control-plane-1.group-4.doe24.chas-lab.dev --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
 
 - name: k3s deploy step2
   hosts: control_plane_2, control_plane_3
@@ -23,7 +23,7 @@
     - name: Join control plane servers
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
-        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }}  sh -s - server --server https://{{ hostvars['control_plane_1'].ansible_host }}:6443 --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --server https://{{ hostvars['control_plane_1'].ansible_host }}:6443 --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
 
 - name: Join worker node
   hosts: worker_1
@@ -60,13 +60,17 @@
     - name: Download Helm
       ansible.builtin.shell:
         cmd: curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && chmod 700 get_helm.sh && ./get_helm.sh
+#   - name: install nginx
+#     ansible.builtin.shell:
+#       cmd: 
+#         - helm repo add bitnami https://charts.bitnami.com/bitnami && export KUBECONFIG=/etc/rancher/k3s/k3s.yaml && helm install nginx bitnami/nginx 
 
 - name: Install SealedSecrets with Helm
   become: true
   hosts: control_plane_1
   tasks:
     - name: Add sealed-secrets Helm repo
-      ansible.builtin.shell: 
+      ansible.builtin.shell:
         cmd: |
           echo "adding sealed-secrets Helm repo..."
           helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
@@ -74,7 +78,7 @@
           helm repo update
 
     - name: Install SealedSecrets controller
-      ansible.builtin.shell: 
+      ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
@@ -93,7 +97,7 @@
       args:
         creates: /etc/rancher/k3s/argocd-installed.marker
       register: argocd_install
-    
+
     - name: Create marker file
       ansible.builtin.file:
         path: /etc/rancher/k3s/argocd-installed.marker
@@ -138,34 +142,122 @@
         host: 127.0.0.1
         delay: 2
         timeout: 30
-      
-  - name: Get ArgoCD initial password
-    ansible.builtin.shell:
-      cmd: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
-    register: argocd_password
-    
-  - name: Login to ArgoCD
-    ansible.builtin.shell:
-      cmd: |
-        argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure &&
-        echo "{{ argocd_password.stdout }}" > argoadmin.pw
-  
+
+    - name: Get ArgoCD initial password
+      ansible.builtin.shell:
+        cmd: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+      register: argocd_password
+
+    - name: Login to ArgoCD
+      ansible.builtin.shell:
+        cmd: |
+          argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure &&
+          echo "{{ argocd_password.stdout }}" > argoadmin.pw
+
 #  - name: ArgoCD list apps
 #    ansible.builtin.shell:
 #      cmd: argocd app list
 
-  - name: ArgoCD create app
-    ansible.builtin.shell:
-      cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc
+    - name: ArgoCD create app
+      ansible.builtin.shell:
+        cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc
 
-  - name: ArgoCD app status
-    ansible.builtin.shell:
-      cmd: argocd app get grp4
+    - name: ArgoCD app status
+      ansible.builtin.shell:
+        cmd: argocd app get grp4
 
-  - name: ArgoCD app Sync
-    ansible.builtin.shell:
-      cmd: argocd app sync grp4
+    - name: ArgoCD app Sync
+      ansible.builtin.shell:
+        cmd: argocd app sync grp4
 
-  - name: ArgoCD app status
-    ansible.builtin.shell:
-      cmd: argocd app get grp4
+    - name: ArgoCD app status
+      ansible.builtin.shell:
+        cmd: argocd app get grp4
+
+# MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS
+- name: Install Monitoring Stack
+  become: true
+  hosts: control_plane_1
+  tasks:
+    - name: Create monitoring namespace
+      ansible.builtin.shell:
+        cmd: kubectl create namespace monitoring || true
+
+    - name: Add Helm repos
+      ansible.builtin.shell:
+        cmd: |
+          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+          helm repo add grafana https://grafana.github.io/helm-charts
+          helm repo update
+
+    - name: Copy Prometheus config
+      ansible.builtin.copy:
+        src: prometheus-values.yml
+        dest: /tmp/prometheus-values.yml
+
+    - name: Copy Grafana config
+      ansible.builtin.copy:
+        src: grafana-values.yml
+        dest: /tmp/grafana-values.yml
+
+    - name: Install Prometheus + Alertmanager
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          helm upgrade --install prometheus prometheus-community/prometheus \
+            --namespace monitoring \
+            --values /tmp/prometheus-values.yml \
+            --timeout 10m
+
+    - name: Wait for Prometheus pods to start
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          for i in {1..60}; do
+            ready=$(kubectl get pods -n monitoring -l app.kubernetes.io/name=prometheus -o jsonpath='{.items[*].status.containerStatuses[*].ready}' | grep -o true | wc -l)
+            if [ "$ready" -gt 0 ]; then
+              echo "Prometheus pods are starting/ready"
+              exit 0
+            fi
+            echo "Waiting for Prometheus pods... ($i/60)"
+            sleep 10
+          done
+          echo "Warning: Prometheus not fully ready yet, but continuing..."
+          exit 0
+      register: prom_wait
+      failed_when: false
+
+    - name: Install Grafana
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          helm upgrade --install grafana grafana/grafana \
+            --namespace monitoring \
+            --values /tmp/grafana-values.yml \
+            --set adminPassword="{{ grafana_password }}" \
+            --wait --timeout 5m
+
+    - name: Get NodePorts
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          echo "grafana=$(kubectl get svc grafana -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
+          echo "prometheus=$(kubectl get svc prometheus-server -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
+          echo "alertmanager=$(kubectl get svc prometheus-alertmanager -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
+      register: ports
+
+    - name: Display access info
+      ansible.builtin.debug:
+        msg:
+          - "=========================================="
+          - "   MONITORING DEPLOYED WITH DISCORD ALERTS"
+          - "=========================================="
+          - ""
+          - "Grafana:      http://{{ hostvars['control_plane_1'].ansible_host }}:30300"
+          - "              admin / $GRAFANA_ADMIN_PASSWORD"
+          - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
+          - "Alertmanager: http://{{ hostvars['control_plane_1'].ansible_host }}:30903"
+          - ""
+          - "Discord webhook configured!"
+          - "Test: kubectl run alert-test --image=polinux/stress --limits=memory=100Mi -- stress --vm 1 --vm-bytes 95M"
+          - "=========================================="
