@@ -1,8 +1,9 @@
 server:
   persistentVolume:
-    enabled: true  
+    enabled: true
     size: 5Gi
-  retention: "7d"  
+  retention: "7d"
+  resources:
     limits:
       cpu: 300m
       memory: 512Mi
@@ -14,13 +15,13 @@ server:
     nodePort: 30900
 
 global:
-  scrape_interval: 60s  
+  scrape_interval: 60s
   evaluation_interval: 60s
 
 alertmanager:
   enabled: true
   persistentVolume:
-    enabled: true  
+    enabled: true
     size: 2Gi
   resources:
     limits:
@@ -48,10 +49,10 @@ alertmanager:
             send_resolved: true
 
 pushgateway:
-  enabled: false  
+  enabled: false
 
 nodeExporter:
-  enabled: true  
+  enabled: true
   resources:
     limits:
       cpu: 200m
@@ -70,7 +71,6 @@ kubeStateMetrics:
       cpu: 50m
       memory: 64Mi
 
-
 serverFiles:
   alerting_rules.yml:
     groups:
@@ -79,7 +79,7 @@ serverFiles:
         rules:
           - alert: HighPodMemory
             expr: |
-              sum(container_memory_working_set_bytes{pod!="",container!=""}) by (pod, namespace) / 
+              sum(container_memory_working_set_bytes{pod!="",container!=""}) by (pod, namespace) /
               sum(container_spec_memory_limit_bytes{pod!="",container!=""}) by (pod, namespace) > 0.85
             for: 1m
             labels:
@@ -105,7 +105,7 @@ serverFiles:
             annotations:
               summary: "Test alert - always firing"
               description: "This alert always fires to test Discord webhook"
-
+  
   prometheus.yml:
     rule_files:
       - /etc/config/alerting_rules.yml
