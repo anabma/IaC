@@ -1,27 +1,29 @@
 # Chas Academy DevOps DOE24 Examination Task Group 4
 
 ## (i)
-======
+___
+
+------
 
 ### [CMT](CMT/README.md)
 Configuration Management Tools for pipeline
-------
+___
 
 ### [Docker](Docker/README.md)
 Docker Tools for local and pipeline
-------
+___
 
 ### [keys](keys/README.md)
 SSH keys for local and pipeline
-------
+___
 
 ### [main](main/README.md)
 Infrastructure as Code, terraform files
-------
+___
 
 ### [TOOLS](TOOLS/README.md)
 Developer Tools
-------
+___
 
 ### [.gitlab-ci.yml](.gitlab-ci.yml)
 Gitlab pipeline
@@ -29,10 +31,10 @@ Gitlab pipeline
 #### (i)
 
 ##### [stages](.gitlab-ci.yml#L1)
-    - build
-    - iac-init
-    - iac-exec
-    - cmt
+- build
+- iac-init
+- iac-exec
+- cmt
 
 ##### [re-run (build)](.gitlab-ci.yml#L7)
 - trigger new pipeline
@@ -123,4 +125,4 @@ on *tf-apply* success
 
 to run ansible
 
-------
+___
