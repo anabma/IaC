@@ -156,6 +156,16 @@
           echo "alertmanager=$(kubectl get svc prometheus-alertmanager -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
       register: ports
 
+    - name: Create stress test pod from manifest
+      ansible.builtin.copy:
+        src: alert-test.yml
+        dest: /tmp/alert-test.yml
+
+    - name: Apply stress test pod
+      ansible.builtin.shell: 
+        cmd: |
+          kubectl apply -f /tmp/alert-test.yml
+
     - name: Display access info
       ansible.builtin.debug:
         msg:
@@ -169,7 +179,6 @@
           - "Alertmanager: http://{{ hostvars['control_plane_1'].ansible_host }}:30903"
           - ""
           - "Discord webhook configured!"
-          - "Test: kubectl run alert-test --image=polinux/stress --limits=memory=100Mi -- stress --vm 1 --vm-bytes 95M"
           - "=========================================="
     - name: Display test info
       ansible.builtin.debug:
