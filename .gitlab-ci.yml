@@ -64,8 +64,6 @@ tf-lint:
   before_script:
     - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
     - cd main
-    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev && echo "dns-worker=true" > dns-worker.tfvars || echo "dns-worker=false" > dns-worker.tfvars
-    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev && echo "dns-control-plane=true" > dns-control-plane.tfvars || echo "dns-control-plane=false" > dns-control-plane.tfvars
     - export TF_STATE_NAME=default
     - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
   artifacts:
@@ -91,7 +89,7 @@ tf-plan:
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
 #    - cd main
-    - terraform plan -var-file=<(cat dns-control-plane.tfvars dns-worker.tfvars)
+    - terraform plan
   needs:
 #    - tf-init
     - tf-lint
@@ -104,7 +102,7 @@ tf-apply:
   script:
 #    - cd main
     - cat ../CMT/inventory.yaml
-    - terraform apply -var-file=<(cat dns-control-plane.tfvars dns-worker.tfvars) -auto-approve
+    - terraform apply -auto-approve
     - cat ../CMT/inventory.yaml
   needs:
     - tf-plan
@@ -122,12 +120,8 @@ tf-destroy:
   when: manual
   script:
 #    - cd main
-#    - ping -c 3 worker-node-1.group-4.doe24.chas-lab.dev && echo "dns-worker=false" > dns-worker.tfvars || echo "dns-worker=true" > dns-worker.tfvars
-#    - ping -c 3 control-plane-1.group-4.doe24.chas-lab.dev && echo "dns-control-plane=false" > dns-control-plane.tfvars || echo "dns-control-plane=true" > dns-control-plane.tfvars
-    - echo "dns-worker=false" > dns-worker.tfvars
-    - echo "dns-control-plane=false" > dns-control-plane.tfvars
     - export TF_STATE_NAME=default
-    - terraform destroy -var-file=<(cat dns-control-plane.tfvars dns-worker.tfvars) -auto-approve
+    - terraform destroy -auto-approve
 
     - cd ..
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh" || true
