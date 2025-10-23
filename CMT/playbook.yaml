@@ -207,6 +207,10 @@
             echo "Deployed check $i/50"
 
             echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
+
+            if [[ "$(kubectl get pods -n argocd | grep 1/1 | wc -l)" == "$(kubectl get pods -n argocd | grep /1 | wc -l)" ]]; then
+              break;
+            fi
             
             kubectl wait --for=condition=available --timeout=6s \
               deployment/argocd-server \
