@@ -156,16 +156,6 @@
           echo "alertmanager=$(kubectl get svc prometheus-alertmanager -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
       register: ports
 
-    - name: Create stress test pod from manifest
-      ansible.builtin.copy:
-        src: alert-test.yml
-        dest: /tmp/alert-test.yml
-
-    - name: Apply stress test pod
-      ansible.builtin.shell: 
-        cmd: |
-          kubectl apply -f /tmp/alert-test.yml
-
     - name: Display access info
       ansible.builtin.debug:
         msg:
