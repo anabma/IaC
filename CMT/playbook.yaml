@@ -105,10 +105,23 @@
   - name: Wait for ArgoCD deployments to be ready
     ansible.builtin.shell:
       cmd: |
-        kubectl wait --for=condition=available --timeout=300s \
-          deployment/argocd-server \
-          deployment/argocd-repo-server \
-          -n argocd
+        set -e
+        for i in {1..50}; do
+          echo "Deployed check $i/50"
+
+          kubectl get pods -n argocd
+          
+          kubectl wait --for=condition=available --timeout=6s \
+            deployment/argocd-server \
+            deployment/argocd-repo-server \
+            -n argocd
+
+          echo ""
+          echo "=== === ==="
+          echo ""
+
+          sleep 6
+        done
     retries: 3
     delay: 10
     register: wait
