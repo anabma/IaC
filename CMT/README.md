@@ -11,7 +11,7 @@ ___
 Ansible inventory placeholder 
 ___
 
-{ - ### playbook-argo.yaml (DEPRICATED) - }
+### [ - playbook-argo.yaml (DEPRICATED) - ]
 Ansible argoCD specific execution
 
 to handel automatic and manual pipeline trigger
