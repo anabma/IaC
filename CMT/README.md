@@ -22,30 +22,30 @@ ___
 
 #### (i)
 
-##### [ping_pong](playbook.yaml#L)
+##### [ping_pong](playbook.yaml#L2)
  - ensure access to remote hosts
 
-##### [k3s deploy mk1](playbook.yaml#L)
+##### [k3s deploy mk1](playbook.yaml#L9)
  - join server 1 to cluster
 
-##### [k3s deploy step2](playbook.yaml#L)
+##### [k3s deploy step2](playbook.yaml#L17)
  - join servers 2,3 in clustter
 
-##### [Join worker node](playbook.yaml#L)
+##### [Join worker node](playbook.yaml#L25)
  - join worker node in cluster
 
-##### [k3s config](playbook.yaml#L)
+##### [k3s config](playbook.yaml#L33)
  - ensure remote access
  - get kubeconfig
 
- ##### [install helm](playbook.yaml#L)
+ ##### [install helm](playbook.yaml#L53)
  - install helm
 
- ##### [Install SealedSecrets with Helm](playbook.yaml#L)
+ ##### [Install SealedSecrets with Helm](playbook.yaml#L65)
  - install SealedSecrets
  - configure SealedSecrets
 
- ##### [ArgoCD kubectl setup](playbook.yaml#L)
+ ##### [ArgoCD kubectl setup](playbook.yaml#L85)
  - argocd namespace
  - install argocd
  - argocd install confirmation file
