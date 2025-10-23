@@ -203,7 +203,7 @@
       ansible.builtin.shell:
         cmd: |
           set -e
-          for i in {1..50}; do
+          for i in $(seq 1 50); do
             echo "Deployed check $i/50"
 
             echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
