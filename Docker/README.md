@@ -16,7 +16,7 @@ docker-image for control-plane
 
 #### (i)
 
-terraform instalation image
+##### terraform instalation image
 - uses lightweight base image
 - sets terraform working directory
 - installs istallation tools
@@ -25,7 +25,7 @@ terraform instalation image
 - gets terraform lint tool
 - install terraform lint tool
 
-server image
+##### server image
 - uses lightweight base image
 - copies installed terraform from *terraform installation image*
 - copies installed terraform lint tool from *terraform installation image*
