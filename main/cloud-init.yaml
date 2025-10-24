@@ -31,16 +31,22 @@ users:
     sudo: ALL=(ALL) NOPASSWD:ALL
     shell: /bin/bash
     ssh_authorized_keys:
-      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmmdkgTbA2LetM1OLrp2S"
+  - name: is
+    groups: users, admin
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBML2Tgmgp66p9QgrZrY8NiaPPY31wcodcWN3ajIQ53Z"
   - name: grp4
     groups: users, admin
     sudo: ALL=(ALL) NOPASSWD:ALL
     shell: /bin/bash
     ssh_authorized_keys:
-      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINcRbLpqVVNjv43IzKuqjUTdmdkgTbA2LetM1OLrp2S"
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBahGUAt+upagzX0mcMZTyoXxwYpEp4QNB2zSA1nbsyf"
 write_files:
   - content: |
-      AllowUsers gg ml otilija kia anab
+      AllowUsers gg ml otilija kia anab is grp4
       PermitRootLogin no
       PasswordAuthentication no
       Port 6622

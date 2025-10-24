@@ -16,9 +16,13 @@ terraform {
       source  = "timohirt/hetznerdns"
       version = "2.2.0"  # exempel, välj senaste stabila version
     }
-    technitium = {
-      source = "kevynb/technitium"
-      version = ">=0.2.0"
+#    technitium = {
+#      source = "kevynb/technitium"
+#      version = ">=0.2.0"
+#    }
+    dns = {
+      source = "hashicorp/dns"
+      version = "3.4.3"
     }
   }
 }

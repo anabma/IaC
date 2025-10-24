@@ -1,5 +1,12 @@
+terraform.tfvars
 *.tfvars
 *.terraform*
 *.tfstate*
 
+*.tf_old
+
+!dns-worker.tfvars
+!dns-control-plane.tfvars
+
 kubekonfig.yaml
+kubeconfig.yaml
