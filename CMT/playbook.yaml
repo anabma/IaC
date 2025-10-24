@@ -76,8 +76,7 @@
         kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/latest/download/controller.yaml
       environment:
         KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-      args:
-        warn: false
+
 
 - name: Create RFC2136 Kubernetes Secret
   hosts: control_plane_1
@@ -110,7 +109,7 @@
         KUBECONFIG: /etc/rancher/k3s/k3s.yaml
 
 
-        
+
 
 # MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS
 - name: Install Monitoring Stack
