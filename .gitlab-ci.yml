@@ -46,6 +46,7 @@ tf-lint:
     - when: on_success
     - changes: 
       - main/*.tf
+    - when: manual
 
 .tf-init:
   stage: iac-init
@@ -76,6 +77,7 @@ tf-validate:
       needs:
         - job: tf-lint
           optional: false
+    - when: manual
     
 
 tf-plan:
