@@ -57,6 +57,9 @@ tf-lint:
   script:
     - cd main
     - tflint
+  rules:
+    - changes: 
+      - main/*.tf
 
 .tf-init:
   stage: iac-init
@@ -82,6 +85,9 @@ tf-validate:
     - terraform validate
   needs:
     - tf-lint
+  rules:
+    - changes: 
+      - main/*.tf
 
 tf-plan:
   extends: ['.tf-init'] 
