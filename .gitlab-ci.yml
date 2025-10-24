@@ -9,8 +9,8 @@ re-run:
   when: manual
   image: alpine/curl:latest
   script:
-    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/trigger/pipeline?token=${GITLAB_PIPELINE_TROGGER_TOKEN}&ref=${CI_COMMIT_BRANCH}"
-    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}" 
+    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/trigger/pipeline?token=${GITLAB_PIPELINE_TRIGGER_TOKEN}&ref=${CI_COMMIT_BRANCH}"
+    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TRIGGER_TOKEN}" 
 
 .build-utils:
   stage: build
@@ -135,7 +135,7 @@ destroy-terminate:
   image: alpine/curl:latest
   script:
   - echo Destroy Triggered - Pipeline Terminated
-  - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}"
+  - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TRIGGER_TOKEN}"
 
   needs:
     - tf-destroy
@@ -167,6 +167,62 @@ cmt-server-setup:
         CMT/playbook.yaml -vv
   needs:
     - tf-apply
+
+sealed-secret-bootstrap:
+  extends: ['.cmt-init']
+  stage: cmt
+  needs:
+    - cmt-server-setup
+  before_script:
+    - !reference [.cmt-init, before_script]
+    # Setup kubeconfig
+    - mkdir -p ~/.kube
+    - echo "$KUBECONFIG_CONTENT" | base64 -d > ~/.kube/config
+    - chmod 600 ~/.kube/config
+    # Verify tools
+    - command -v kubectl || { echo "kubectl not found"; exit 1; }
+    - command -v kubeseal || { echo "kubeseal not found"; exit 1; }
+  script:
+    - echo "Installing SealedSecrets controller..."
+    - kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.32.2/controller.yaml
+    - echo "Waiting for SealedSecrets controller..."
+    - kubectl wait --for=condition=available --timeout=300s deployment/sealed-secrets-controller -n kube-system
+    - echo "Fetching public key..."
+    - kubeseal --fetch-cert > sealed-secrets.pub.pem
+    - mkdir -p ignored
+    - mkdir -p sealed
+    - echo "Creating namespaces..."
+    - kubectl create namespace cert-manager --dry-run=client -o yaml | kubectl apply -f -
+    - kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+    - |
+      create_sealed_secret() {
+        echo -n "$1" | kubectl create secret generic $2 -n $3 --dry-run=client --type=Opaque --from-file=token=/dev/stdin -o yaml > ignored/$4.yaml || return 1
+        kubeseal --format=yaml --cert=sealed-secrets.pub.pem < ignored/$4.yaml > sealed/$5.yaml || return 1
+        kubectl apply -f sealed/$5.yaml || return 1
+      }
+    - create_sealed_secret "$TF_VAR_Key_secret" "hashicorp-dns-token" "cert-manager" "hashicorp--dns-token-kube" "hashicorp-dns-token-sealed"
+    - create_sealed_secret "$DISCORD_WEBHOOK" "grafana-alerting-secrets" "monitoring" "grafana-alerting-secret" "grafana-alerting-sealed"
+    - echo "Sealed Secrets created successfully!"
+  artifacts:
+    paths:
+      - sealed-secrets.pub.pem
+      - sealed/
+
+#argo-sync-apps:
+#  extends: ['.cmt-init']
+#  stage: cmt
+#  needs:
+#    - sealed-secret-bootstrap
+#  before_script:
+#    - !reference [.cmt-init, before_script]
+#    - mkdir -p ~/.kube
+#    - echo "$KUBECONFIG_CONTENT" | base64 -d > ~/.kube/config
+#    - argocd login $ARGOCD_SERVER --username admin --password $ARGOCD_PASSWORD --insecure
+#  script:
+#    - echo "Syncing ArgoCD apps..."
+#    - argocd app sync cert-manager-app --timeout 300
+#    - argocd app sync ingress-nginx --timeout 300
+#    - argocd app sync monitoring --timeout 300
 
 #cmt-argo-setup:
 #  extends: ['.cmt-init']

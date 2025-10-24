@@ -6,9 +6,9 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: 'https://gitlab.com/devopsgp4/terraform.git'
+    repoURL: 'https://gitlab.com/DevOpsG4/argocd.git'
     targetRevision: main
-    path: terraform/CMT/apps
+    path: DevOpsG4/argocd
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
