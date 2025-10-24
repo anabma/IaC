@@ -83,6 +83,78 @@
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
             --namespace kube-system --create-namespace
+
+- name: configure Secrets
+  become: true
+  hosts: control_plane_1
+  tasks:
+    - name: ensure .kube
+      ansible.builtin.file:
+        path: .kube
+        state: directory
+    - name: ensure kubeconfig
+      ansible.builtin.shell:
+        cmd: cp /etc/rancher/k3s/k3s.yaml .kube/config
+    - name: ensure kubectl
+      ansible.builtin.shell:
+        cmd: command -v kubectl
+      failed_when: false
+    - name: ensure kubeseal
+      ansible.builtin.shell:
+        cmd: command -v kubeseal
+    - name: big script
+      ansible.builtin.shell: 
+        cmd: |
+          if ! kubectl get deployment sealed-secrets-controller -n kube-system &>/dev/null; then
+            echo "SealedSecrets controller not found! Did Ansible playbook run?"
+            echo "Installing controller as fallback..."
+            echo "Installing SealedSecrets controller..."
+            kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.32.2/controller.yaml
+          else     
+            echo "SealedSecrets controller already installed"
+          fi
+
+          echo "Waiting for SealedSecrets controller..."
+          kubectl wait --for=condition=available --timeout=300s deployment/sealed-secrets-controller -n kube-system
+        
+          echo "Fetching public key..."
+          kubeseal --fetch-cert > sealed-secrets.pub.pem
+        
+          mkdir -p ignored sealed
+
+          echo "Creating namespaces..."
+          kubectl create namespace cert-manager --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
+        
+        
+          create_sealed_secret() {
+            local secret_value="$1"
+            local secret_name="$2"
+            local namespace="$3"
+            local kube_file="$4"
+            local sealed_file="$5"
+            
+            echo "Creating sealed secret: $secret_name in namespace: $namespace"
+            
+            echo -n "$secret_value" | kubectl create secret generic "$secret_name" \
+              -n "$namespace" \
+              --dry-run=client \
+              --type=Opaque \
+              --from-file=token=/dev/stdin \
+              -o yaml > "ignored/$kube_file.yaml" || return 1
+            
+            kubeseal --format=yaml --cert=sealed-secrets.pub.pem \
+              < "ignored/$kube_file.yaml" > "sealed/$sealed_file.yaml" || return 1
+            
+            kubectl apply -f "sealed/$sealed_file.yaml" || return 1
+            
+            echo "Created sealed secret: $secret_name"
+          }
+
+          create_sealed_secret "$TF_VAR_Key_secret" "hashicorp-dns-token" "cert-manager" "hashicorp-dns-token-kube" "hashicorp-dns-token-sealed"
+          create_sealed_secret "$DISCORD_WEBHOOK" "grafana-alerting-secrets" "monitoring" "grafana-alerting-secret" "grafana-alerting-sealed"
+          echo "Sealed Secrets created successfully!"
+
             
 # MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS
 - name: Install Monitoring Stack
