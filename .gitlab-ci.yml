@@ -9,8 +9,8 @@ re-run:
   when: manual
   image: alpine/curl:latest
   script:
-    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/trigger/pipeline?token=${GITLAB_PIPELINE_TROGGER_TOKEN}&ref=${CI_COMMIT_BRANCH}"
-    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}" 
+    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/trigger/pipeline?token=${GITLAB_PIPELINE_TRIGGER_TOKEN}&ref=${CI_COMMIT_BRANCH}"
+    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TRIGGER_TOKEN}" 
 
 .build-utils:
   stage: build
@@ -135,7 +135,7 @@ destroy-terminate:
   image: alpine/curl:latest
   script:
   - echo Destroy Triggered - Pipeline Terminated
-  - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}"
+  - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TRIGGER_TOKEN}"
 
   needs:
     - tf-destroy
