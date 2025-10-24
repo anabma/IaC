@@ -175,16 +175,9 @@ sealed-secret-bootstrap:
     - cmt-server-setup
   before_script:
     - !reference [.cmt-init, before_script]
-    # Setup kubeconfig
-  #  - mkdir -p ~/.kube
-  #  - echo "$KUBECONFIG_CONTENT" | base64 -d > ~/.kube/config
-  #  - chmod 600 ~/.kube/config
-    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
-    - umask 077
-    - printf '%s' "$SSH_KEY_on" | base64 -d > ~/.ssh/spiderman
-    - chmod 600 ~/.ssh/spiderman
+
     - mkdir -p ~/.kube
-    - ssh otilija@46.62.222.150 -p 6622 -i $HOME/.ssh/spiderman -o StrictHostKeyChecking=no 'cat ~/.kube/config' > ~/.kube/config
+    - ssh kia@46.62.222.150 -p 6622 -i keys/key -o StrictHostKeyChecking=no 'cat /etc/rancher/k3s/k3s.yaml' > ~/.kube/config
     
     # Verify tools plzzzzz 
     - command -v kubectl || { echo "kubectl not found"; exit 1; }
