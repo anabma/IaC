@@ -65,25 +65,53 @@
 #       cmd: 
 #         - helm repo add bitnami https://charts.bitnami.com/bitnami && export KUBECONFIG=/etc/rancher/k3s/k3s.yaml && helm install nginx bitnami/nginx 
 
-- name: Install SealedSecrets with Helm
-  become: true
-  hosts: control_plane_1
-  tasks:
-    - name: Add sealed-secrets Helm repo
-      ansible.builtin.shell:
-        cmd: |
-          echo "adding sealed-secrets Helm repo..."
-          helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
-          echo "helm repo updating..."
-          helm repo update
 
-    - name: Install SealedSecrets controller
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
-            --namespace kube-system --create-namespace
-            
+
+- name: Install Sealed Secrets in K3s (single task)
+  hosts: control_plane_1
+  become: yes
+  tasks:
+    - name: Apply latest Sealed Secrets controller
+      ansible.builtin.shell: |
+        kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/latest/download/controller.yaml
+      environment:
+        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      args:
+        warn: false
+
+- name: Create RFC2136 Kubernetes Secret
+  hosts: control_plane_1
+  become: yes
+  tasks:
+    - name: Generate secret manifest
+      ansible.builtin.copy:
+        dest: /tmp/rfc2136-secret.yaml
+        content: |
+          apiVersion: v1
+          kind: Secret
+          metadata:
+            name: rfc2136-credentials
+            namespace: argocd
+          type: Opaque
+          data:
+            tsig_secret_key: "{{ RFC2136_KEY }}"
+
+    - name: Create SealedSecret
+      ansible.builtin.shell: |
+        kubeseal --controller-name=sealed-secrets --controller-namespace=argocd \
+        --format yaml < /tmp/rfc2136-secret.yaml > /tmp/rfc2136-sealedsecret.yaml
+      environment:
+        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+    - name: Apply SealedSecret to cluster
+      ansible.builtin.shell: |
+        kubectl apply -f /tmp/rfc2136-sealedsecret.yaml
+      environment:
+        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+
+        
+
 # MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS
 - name: Install Monitoring Stack
   become: true
@@ -216,6 +244,28 @@
           - "Test pod created - alert will trigger in ~2 minutes"
           - "Check Discord for alert notification"
           - "Clean up: kubectl delete pod memory-alert-test"
+# - name: Install SealedSecrets with Helm
+#   become: true
+#   hosts: control_plane_1
+#   tasks:
+#     - name: Add sealed-secrets Helm repo
+#       ansible.builtin.shell: 
+#         cmd: |
+#           echo "adding sealed-secrets Helm repo..."
+#           helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
+#           echo "helm repo updating..."
+#           helm repo update
+
+#     - name: Install SealedSecrets controller
+#       ansible.builtin.shell: 
+#         cmd: |
+#           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+#           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
+#             --namespace kube-system --create-namespace
+
+
+
+
 
 #CLAUDE FIX v2
 - name: ArgoCD kubectl setup
