@@ -78,7 +78,7 @@
         KUBECONFIG: /etc/rancher/k3s/k3s.yaml
 
 
-- name: Install kubeseal via direct download
+- name: Install kubeseal manually
   hosts: control_plane_1
   become: yes
   tasks:
@@ -89,13 +89,11 @@
         mode: '0644'
         force: yes
 
-    - name: Extract kubeseal binary
-      ansible.builtin.unarchive:
-        src: /tmp/kubeseal.tar.gz
-        dest: /usr/local/bin/
-        remote_src: yes
-        extra_opts:
-          - --strip-components=1
+    - name: Extract and install kubeseal
+      ansible.builtin.shell: |
+        tar -xvzf /tmp/kubeseal.tar.gz kubeseal
+        install -m 755 kubeseal /usr/local/bin/kubeseal
+      args:
         creates: /usr/local/bin/kubeseal
 
 - name: Create RFC2136 Kubernetes Secret
