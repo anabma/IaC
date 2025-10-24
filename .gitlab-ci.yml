@@ -43,6 +43,7 @@ tf-lint:
     - cd main
     - tflint
   rules:
+    - when: on_success
     - changes: 
       - main/*.tf
 
@@ -71,8 +72,11 @@ tf-validate:
   needs:
     - tf-lint
   rules:
-    - changes: 
-      - main/*.tf
+    - when: on_success
+      needs:
+        - job: tf-lint
+          optional: false
+    
 
 tf-plan:
   extends: ['.tf-init'] 
@@ -86,9 +90,18 @@ tf-plan:
 #    - tf-lint
 #    - tf-validate
   rules:
+    - when: on_success
+      needs:
+        - job: tf-lint
+          optional: false
+        - job: tf-validate
+          optional: false
     - when: manual
-    - changes: 
-      - main/*.tf
+      needs:
+        - job: tf-lint
+          optional: true
+        - job: tf-validate
+          optional: true
 
 tf-apply:
   extends: ['.tf-init'] 
@@ -109,6 +122,17 @@ tf-apply:
       - CMT/inventory.yaml
   rules:
     - when: on_success
+      needs:
+        - job: tf-plan
+          optional: false
+        - job: tf-lint
+          optional: false
+    - when: manual
+      needs:
+        - job: tf-plan
+          optional: true
+        - job: tf-lint
+          optional: true
 
 tf-destroy:
   extends: ['.tf-init'] 
@@ -166,8 +190,13 @@ cmt-server-setup:
 #    - tf-apply
   rules:
     - when: on_success
+      needs:
+        - job: tf-apply
+          optional: false
     - when: manual
-
+      needs:
+        - job: tf-apply
+          optional: true
 #cmt-argo-setup:
 #  extends: ['.cmt-init']
 #  stage: cmt
