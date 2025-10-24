@@ -41,11 +41,11 @@ alertmanager:
       group_wait: 10s
       group_interval: 10s
       repeat_interval: 1h
-      receiver: 'discord-webhook'
+      receiver: discord_webhook
     receivers:
-      - name: 'discord-webhook'
-        webhook_configs:
-          - url: 'http://discord-webhook-proxy.monitoring.svc.cluster.local:9094'
+      - name: discord_webhook
+        discord_configs:
+          - wabhook_url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
             send_resolved: true
 
 pushgateway:
