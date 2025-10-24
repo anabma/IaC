@@ -116,16 +116,22 @@
 #        cmd: |
 #          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 #          kubectl wait --for=condition=ready pod -l app=discord-webhook-proxy -n monitoring --timeout=60s || true
-          
+      
     - name: Copy Prometheus config
       ansible.builtin.copy:
         src: prometheus-values.yml
         dest: /tmp/prometheus-values.yml
 
+    - name: Copy Alertmanager config
+      ansible.builtin.copy:
+        src: alertmanager.yml
+        dest: /tmp/alertmanager.yml
+
     - name: Copy Grafana config
       ansible.builtin.copy:
         src: grafana-values.yml
         dest: /tmp/grafana-values.yml
+    
 
     - name: Install Prometheus + Alertmanager
       ansible.builtin.shell:
