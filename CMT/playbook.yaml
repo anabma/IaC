@@ -78,7 +78,7 @@
         KUBECONFIG: /etc/rancher/k3s/k3s.yaml
 
 
- name: Install kubeseal via direct download
+- name: Install kubeseal via direct download
   hosts: control_plane_1
   become: yes
   tasks:
