@@ -84,7 +84,7 @@
   tasks:
     - name: Download kubeseal latest release
       ansible.builtin.get_url:
-        url: https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.27.6/kubeseal-linux-amd64
+        url: https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.32.2/kubeseal-0.32.2-linux-amd64.tar.gz
         dest: /usr/local/bin/kubeseal
         mode: '0755'
         force: yes
