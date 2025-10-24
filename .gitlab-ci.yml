@@ -25,9 +25,9 @@ re-run:
 #    - cd docker/utils
     - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push ./Docker
   rules:
-    changes:
+    - changes:
       - Docker/Dockerfile
-    when: manual
+    - when: manual
 
 build-skip:
   stage: build
@@ -108,8 +108,7 @@ tf-apply:
     paths:
       - CMT/inventory.yaml
   rules:
-    - changes: 
-      - main/*.tf
+    - when: on_success
 
 tf-destroy:
   extends: ['.tf-init'] 
