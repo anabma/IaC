@@ -157,6 +157,8 @@
           done
           echo "Warning: Prometheus not fully ready yet, but continuing..."
           exit 0
+      retries: 24
+      delay: 6
       register: prom_wait
       failed_when: false
 
@@ -168,7 +170,9 @@
             --namespace monitoring \
             --values /tmp/grafana-values.yml \
             --set adminPassword="{{ grafana_password }}" \
-            --wait --timeout 5m
+            --wait --timeout=6s
+      retries: 24
+      delay: 6
 
     - name: Get NodePorts
       ansible.builtin.shell:
@@ -189,7 +193,7 @@
           - "Grafana:      http://{{ hostvars['control_plane_1'].ansible_host }}:30300"
           - "              admin / $GRAFANA_ADMIN_PASSWORD"
           - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
-          - "Alertmanager: http://{{ hostvars['control_plane_1'].ansible_host }}:30903"
+          - "Alertmanager: http://{{ hostvars['control_plane_1'].ansible_host }}:3093"
           - ""
           - "Discord webhook configured!"
           - "=========================================="
@@ -225,28 +229,14 @@
       ansible.builtin.shell:
         cmd: |
           set -e
-          for i in $(seq 1 50); do
-            echo "Deployed check $i/50"
+          kubectl wait --for=condition=available --timeout=6s \
+            deployment/argocd-server \
+            deployment/argocd-repo-server \
+            -n argocd
 
-            kubectl wait --for=condition=available --timeout=6s \
-              deployment/argocd-server \
-              deployment/argocd-repo-server \
-              -n argocd
-
-            echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
-
-            if [[ "$(kubectl get pods -n argocd | grep 1/1 | wc -l)" == "$(kubectl get pods -n argocd | grep /1 | wc -l)" ]]; then
-              break;
-            fi
-
-            echo ""
-            echo "=== === ==="
-            echo ""
-
-            sleep 6
-          done
-      retries: 3
-      delay: 10
+          echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
+      retries: 24
+      delay: 6
       register: wait
       until: wait.rc == 0
 
