@@ -186,7 +186,7 @@ sealed-secret-bootstrap:
     - mkdir -p ~/.kube
     - ssh otilija@46.62.222.150 -p 6622 -i $HOME/.ssh/spiderman -o StrictHostKeyChecking=no 'cat ~/.kube/config' > ~/.kube/config
     
-    # Verify tools
+    # Verify tools plzzzzz 
     - command -v kubectl || { echo "kubectl not found"; exit 1; }
     - command -v kubeseal || { echo "kubeseal not found"; exit 1; }
   script: 
