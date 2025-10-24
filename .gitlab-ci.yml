@@ -58,8 +58,8 @@ tf-lint:
     paths:
       - main/.terraform
       - main/.terraform.lock.hcl
-  dependencies:
-    - tf-lint
+#  dependencies:
+#    - tf-lint
 
 tf-validate:
   extends: ['.tf-init'] 
