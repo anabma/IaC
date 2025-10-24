@@ -84,7 +84,7 @@
   tasks:
     - name: Download kubeseal latest release
       ansible.builtin.get_url:
-        url: https://github.com/bitnami-labs/sealed-secrets/releases/latest/download/kubeseal-linux-amd64
+        url: https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.27.6/kubeseal-linux-amd64
         dest: /usr/local/bin/kubeseal
         mode: '0755'
         force: yes
@@ -93,7 +93,6 @@
       ansible.builtin.shell: kubeseal --version
       register: kubeseal_version
       changed_when: false
-
 
 - name: Create RFC2136 Kubernetes Secret
   hosts: control_plane_1
