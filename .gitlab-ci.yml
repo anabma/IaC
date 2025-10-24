@@ -69,8 +69,8 @@ tf-validate:
   script:
 #    - cd main
     - terraform validate
-  needs:
-    - tf-lint
+#  needs:
+#    - tf-lint
   rules:
     - when: on_success
       needs:
@@ -112,8 +112,8 @@ tf-apply:
     - cat ../CMT/inventory.yaml
     - terraform apply -auto-approve
     - cat ../CMT/inventory.yaml
-  needs:
-    - tf-plan
+#  needs:
+#    - tf-plan
 #    - tf-init
   #  - tf-lint
   #  - tf-validate
