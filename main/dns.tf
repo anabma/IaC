@@ -45,14 +45,12 @@ resource "dns_a_record_set" "control-plane-dns" {
   ttl = 300
 }
 
-#resource "dns_a_record_set" "wildcard-dns" {
-#  zone = "group-4.doe24.chas-lab.dev."
-#  name = "*"
-#  addresses = [
-#    "23.88.73.167"
-#  ]
-#  ttl = 300
-#}
+resource "dns_cname_record" "wild-card" {
+  zone  = "group-4.doe24.chas-lab.dev."
+  name  = "wild"
+  cname = "*.group-4.doe24.chas-lab.dev."
+  ttl   = 300
+}
 
 #output "dnss" {
 #  value = [

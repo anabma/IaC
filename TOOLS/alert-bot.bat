@@ -1,0 +1,1 @@
+curl "https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn" -i -H "Accept:application/json" -H "Content-Type:application/json" -X POST --data "{\"content\": \"Manual msg\"}"

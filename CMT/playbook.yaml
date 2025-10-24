@@ -100,17 +100,13 @@
           helm repo add grafana https://grafana.github.io/helm-charts
           helm repo update
 
-    - name: Copy Prometheus config
+      
+    - name: Copy Prometheus values
       ansible.builtin.copy:
         src: prometheus-values.yml
         dest: /tmp/prometheus-values.yml
 
-    - name: Copy Grafana config
-      ansible.builtin.copy:
-        src: grafana-values.yml
-        dest: /tmp/grafana-values.yml
-
-    - name: Install Prometheus + Alertmanager
+    - name: Install Prometheus
       ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
@@ -134,8 +130,44 @@
           done
           echo "Warning: Prometheus not fully ready yet, but continuing..."
           exit 0
+      retries: 24
+      delay: 6
       register: prom_wait
       failed_when: false
+
+    - name: Copy Grafana alertmanager config
+      ansible.builtin.copy:
+        src: grafana-alertmanager-config.yml
+        dest: /tmp/grafana-alertmanager-config.yml
+
+    - name: Create Grafana Alertmanager ConfigMap
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl create configmap grafana-alertmanager-config \
+            --from-file=/tmp/grafana-alertmanager-config.yml \
+            -n monitoring \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+    - name: Copy Grafana alert rules
+      ansible.builtin.copy:
+        src: grafana-alert-rules.yml
+        dest: /tmp/grafana-alert-rules.yml
+
+    - name: Create Grafana Alert Rules ConfigMap
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl create configmap grafana-alert-rules \
+            --from-file=/tmp/grafana-alert-rules.yml \
+            -n monitoring \
+            --dry-run=client -o yaml | kubectl apply -f -
+   
+    - name: Copy Grafana values
+      ansible.builtin.copy:
+        src: grafana-values.yml
+        dest: /tmp/grafana-values.yml
+
 
     - name: Install Grafana
       ansible.builtin.shell:
@@ -145,7 +177,15 @@
             --namespace monitoring \
             --values /tmp/grafana-values.yml \
             --set adminPassword="{{ grafana_password }}" \
-            --wait --timeout 5m
+            --wait --timeout=6s
+      retries: 24
+      delay: 6
+
+    - name: Verify ConfigMaps
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl get configmap -n monitoring | grep grafana
 
     - name: Get NodePorts
       ansible.builtin.shell:
@@ -166,10 +206,9 @@
           - "Grafana:      http://{{ hostvars['control_plane_1'].ansible_host }}:30300"
           - "              admin / $GRAFANA_ADMIN_PASSWORD"
           - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
-          - "Alertmanager: http://{{ hostvars['control_plane_1'].ansible_host }}:30903"
+          - "Alertmanager: http://{{ hostvars['control_plane_1'].ansible_host }}:3093"
           - ""
           - "Discord webhook configured!"
-          - "Test: kubectl run alert-test --image=polinux/stress --limits=memory=100Mi -- stress --vm 1 --vm-bytes 95M"
           - "=========================================="
     - name: Display test info
       ansible.builtin.debug:
@@ -203,24 +242,14 @@
       ansible.builtin.shell:
         cmd: |
           set -e
-          for i in {1..50}; do
-            echo "Deployed check $i/50"
+          kubectl wait --for=condition=available --timeout=6s \
+            deployment/argocd-server \
+            deployment/argocd-repo-server \
+            -n argocd
 
-            echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
-            
-            kubectl wait --for=condition=available --timeout=6s \
-              deployment/argocd-server \
-              deployment/argocd-repo-server \
-              -n argocd
-
-            echo ""
-            echo "=== === ==="
-            echo ""
-
-            sleep 6
-          done
-      retries: 3
-      delay: 10
+          echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
+      retries: 24
+      delay: 6
       register: wait
       until: wait.rc == 0
 
@@ -269,10 +298,10 @@
       ansible.builtin.shell:
         cmd: argocd app get grp4
 
-    - name: ArgoCD app Sync
-      ansible.builtin.shell:
-        cmd: argocd app sync grp4
+    # - name: ArgoCD app Sync
+    #   ansible.builtin.shell:
+    #     cmd: argocd app sync grp4
 
-    - name: ArgoCD app status
-      ansible.builtin.shell:
-        cmd: argocd app get grp4
+    # - name: ArgoCD app status
+    #   ansible.builtin.shell:
+    #     cmd: argocd app get grp4

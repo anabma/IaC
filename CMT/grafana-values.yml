@@ -1,5 +1,6 @@
 adminUser: admin
 
+
 persistence:
   enabled: true
   size: 5Gi
@@ -55,3 +56,5 @@ service:
 
 ingress:
   enabled: false
+
+
