@@ -161,10 +161,10 @@ cmt-server-setup:
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
-    - ansible-playbook -i CMT/inventory.yaml 
-        --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" 
-        --extra-vars "grafana_password=$GRAFANA_ADMIN_PASSWORD" 
-        --extra-vars "RFC2163_KEY=$RFC2163_KEY"
+    - ansible-playbook -i CMT/inventory.yaml \
+        --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" \
+        --extra-vars "grafana_password=$GRAFANA_ADMIN_PASSWORD" \
+        --extra-vars "RFC2136_KEY=$RFC2136_KEY" \
         CMT/playbook.yaml -vv
   needs:
     - tf-apply
