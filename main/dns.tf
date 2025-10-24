@@ -48,7 +48,7 @@ resource "dns_a_record_set" "control-plane-dns" {
 resource "dns_cname_record" "wild-card" {
   zone  = "group-4.doe24.chas-lab.dev."
   name  = "wild"
-  cname = "*.example.com."
+  cname = "*.group-4.doe24.chas-lab.dev."
   ttl   = 300
 }
 
