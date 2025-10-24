@@ -100,22 +100,6 @@
           helm repo add grafana https://grafana.github.io/helm-charts
           helm repo update
 
-#    - name: Copy Discord proxy config
-#      ansible.builtin.copy:
-#        src: discord-webhook-proxy.yml
-#        dest: /tmp/discord-webhook-proxy.yml
-#
-#    - name: Deploy Discord webhook proxy
-#      ansible.builtin.shell:
-#        cmd: |
-#          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-#          kubectl apply -f /tmp/discord-webhook-proxy.yml
-#
-#    - name: Wait for Discord proxy to be ready
-#      ansible.builtin.shell:
-#        cmd: |
-#          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-#          kubectl wait --for=condition=ready pod -l app=discord-webhook-proxy -n monitoring --timeout=60s || true
       
     - name: Copy Prometheus config
       ansible.builtin.copy:
