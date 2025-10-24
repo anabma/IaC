@@ -37,19 +37,16 @@ alertmanager:
     global:
       resolve_timeout: 5m
     route:
-      group_by: ['alertname', 'cluster', 'service']
+      group_by: ['alertname']
       group_wait: 10s
       group_interval: 10s
       repeat_interval: 1h
       receiver: 'discord-webhook'
     receivers:
       - name: 'discord-webhook'
-        slack_configs:
-          - api_url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn/slack'
+        webhook_configs:
+          - url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
             send_resolved: true
-            title: '{{ template "slack.default.title" . }}'
-            text: '{{ template "slack.default.text" . }}'
-            color: '{{ if eq .Status "firing" }}danger{{ else }}good{{ end }}'
 
 pushgateway:
   enabled: false
@@ -81,7 +78,9 @@ serverFiles:
         interval: 30s
         rules:
           - alert: HighPodMemory
-            expr: sum(container_memory_working_set_bytes{pod!="",container!=""}) by (pod, namespace) / sum(container_spec_memory_limit_bytes{pod!="",container!=""}) by (pod, namespace) > 0.85
+            expr: |
+              sum(container_memory_working_set_bytes{pod!="",container!=""}) by (pod, namespace) /
+              sum(container_spec_memory_limit_bytes{pod!="",container!=""}) by (pod, namespace) > 0.85
             for: 1m
             labels:
               severity: warning

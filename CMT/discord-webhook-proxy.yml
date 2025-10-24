@@ -1,0 +1,95 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: discord-proxy-script
+  namespace: monitoring
+data:
+  proxy.py: |
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    import json
+    import requests
+    
+    DISCORD_WEBHOOK = "https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn"
+    
+    class ProxyHandler(BaseHTTPRequestHandler):
+        def do_POST(self):
+            content_length = int(self.headers['Content-Length'])
+            post_data = self.rfile.read(content_length)
+            
+            try:
+                alertmanager_data = json.loads(post_data)
+                
+                # Convert Alertmanager format to Discord
+                alerts = alertmanager_data.get('alerts', [])
+                status = alertmanager_data.get('status', 'unknown')
+                
+                messages = []
+                for alert in alerts:
+                    alertname = alert.get('labels', {}).get('alertname', 'Unknown')
+                    summary = alert.get('annotations', {}).get('summary', 'No summary')
+                    description = alert.get('annotations', {}).get('description', 'No description')
+                    status = alert.get('status', 'unknown')
+                    
+                    messages.append(f"🚨 **{alertname}** [{status.upper()}]\n{summary}\n{description}")
+                
+                discord_payload = {
+                    "content": "\n\n".join(messages) if messages else "Alert received"
+                }
+                
+                # Send to Discord
+                response = requests.post(DISCORD_WEBHOOK, json=discord_payload)
+                
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b'OK')
+                
+            except Exception as e:
+                print(f"Error: {e}")
+                self.send_response(500)
+                self.end_headers()
+    
+    if __name__ == '__main__':
+        server = HTTPServer(('0.0.0.0', 9094), ProxyHandler)
+        print('Proxy running on port 9094...')
+        server.serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discord-webhook-proxy
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: discord-webhook-proxy
+  template:
+    metadata:
+      labels:
+        app: discord-webhook-proxy
+    spec:
+      containers:
+      - name: proxy
+        image: python:3.9-slim
+        command: ["python", "/app/proxy.py"]
+        ports:
+        - containerPort: 9094
+        volumeMounts:
+        - name: script
+          mountPath: /app
+      volumes:
+      - name: script
+        configMap:
+          name: discord-proxy-script
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: discord-webhook-proxy
+  namespace: monitoring
+spec:
+  selector:
+    app: discord-webhook-proxy
+  ports:
+  - port: 9094
+    targetPort: 9094
