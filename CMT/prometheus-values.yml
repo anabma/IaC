@@ -18,7 +18,7 @@ global:
   scrape_interval: 60s
   evaluation_interval: 60s
 
-#alertmanager:
+# alertmanager:
 #  enabled: true
 #  persistentVolume:
 #    enabled: true
@@ -33,19 +33,19 @@ global:
 #  service:
 #    type: NodePort
 #    nodePort: 30903
-##  config:
-##    global:
-##      resolve_timeout: 5m
-##    route:
-##      group_by: ['alertname']
-##      group_wait: 10s
-##      group_interval: 10s
-##      repeat_interval: 1h
-##      receiver: discord_webhook
-##    receivers:
-##      - name: discord_webhook
-##        discord_configs:
-##          - wabhook_url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
+#  config:
+#    global:
+#      resolve_timeout: 5m
+#    route:
+#      group_by: ['alertname']
+#      group_wait: 10s
+#      group_interval: 10s
+#      repeat_interval: 1h
+#      receiver: discord_webhook
+#    receivers:
+#      - name: discord_webhook
+#        discord_configs:
+#          - webhook_url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
 #            send_resolved: true
 
 pushgateway:
@@ -106,12 +106,12 @@ serverFiles:
               summary: "Test alert - always firing"
               description: "This alert always fires to test Discord webhook"
   
-  prometheus.yml:
-    rule_files:
-      - /etc/config/alerting_rules.yml
+  # prometheus.yml:
+  #   rule_files:
+  #     - /etc/config/alerting_rules.yml
 
-alerting:
-  alertmanagers:
-    - static_configs:
-        - targets:
-          - 'alertmanager:9093'
+# alerting:
+#   alertmanagers:
+#     - static_configs:
+#         - targets:
+#           - 'alertmanager:9093'

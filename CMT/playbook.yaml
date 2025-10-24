@@ -101,23 +101,19 @@
           helm repo update
 
       
-    - name: Copy Prometheus config
+    - name: Copy Prometheus values
       ansible.builtin.copy:
         src: prometheus-values.yml
         dest: /tmp/prometheus-values.yml
 
-    - name: Copy Alertmanager config
-      ansible.builtin.copy:
-        src: alertmanager.yml
-        dest: /tmp/alertmanager.yml
 
-    - name: Copy Grafana config
+    - name: Copy Grafana values
       ansible.builtin.copy:
         src: grafana-values.yml
         dest: /tmp/grafana-values.yml
     
 
-    - name: Install Prometheus + Alertmanager
+    - name: Install Prometheus
       ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
@@ -146,6 +142,39 @@
       register: prom_wait
       failed_when: false
 
+    - name: Copy Grafana alertmanager config
+      ansible.builtin.copy:
+        src: grafana-alertmanager-config.yml
+        dest: /tmp/grafana-alertmanager-config.yml
+
+    - name: Create Grafana Alertmanager ConfigMap
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl create configmap grafana-alertmanager-config \
+            --from-file=/tmp/grafana-alertmanager-config.yml \
+            -n monitoring \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+    - name: Copy Grafana alert rules
+      ansible.builtin.copy:
+        src: grafana-alert-rules.yml
+        dest: /tmp/grafana-alert-rules.yml
+
+    - name: Create Grafana Alert Rules ConfigMap
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl create configmap grafana-alert-rules \
+            --from-file=/tmp/grafana-alert-rules.yml \
+            -n monitoring \
+            --dry-run=client -o yaml | kubectl apply -f -
+    - name: Copy Grafana values
+      ansible.builtin.copy:
+        src: grafana-values.yml
+        dest: /tmp/grafana-values.yml
+
+
     - name: Install Grafana
       ansible.builtin.shell:
         cmd: |
@@ -157,6 +186,12 @@
             --wait --timeout=6s
       retries: 24
       delay: 6
+
+    - name: Verify ConfigMaps
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          kubectl get configmap -n monitoring | grep grafana
 
     - name: Get NodePorts
       ansible.builtin.shell:
