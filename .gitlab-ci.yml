@@ -172,4 +172,6 @@ cmt-server-setup:
       - CMT/*.yaml
     - changes: 
       - CMT/*.yml
+    - changes: 
+      - .gitlab-ci.yml
     - when: manual
