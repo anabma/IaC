@@ -3,6 +3,7 @@ stages:
   - iac-init
   - iac-exec
   - cmt
+  - bootstrap
 
 .build-utils:
   stage: build
@@ -170,3 +171,15 @@ cmt:
 #    - argocd login admin $ARGOPASSWORD
 #  needs:
 #    - cmt
+bootstrap:
+  stage: bootstrap
+  image: bitnami/kubectl:latest
+  variables:
+    KUBECONFIG: $CI_PROJECT_DIR/kubeconfig.yaml  #ÄNDRA
+  before_script:
+    - echo "$KUBECONFIG_CONTENTS" > kubeconfig.yaml  #JUSTERA
+  script:
+    - echo "Applying ArgoCD bootstrap manifest..."
+    - kubectl apply -f argocd/bootstrap.yaml
+  only:
+    - main
