@@ -106,13 +106,6 @@
         src: prometheus-values.yml
         dest: /tmp/prometheus-values.yml
 
-
-    - name: Copy Grafana values
-      ansible.builtin.copy:
-        src: grafana-values.yml
-        dest: /tmp/grafana-values.yml
-    
-
     - name: Install Prometheus
       ansible.builtin.shell:
         cmd: |
@@ -169,6 +162,7 @@
             --from-file=/tmp/grafana-alert-rules.yml \
             -n monitoring \
             --dry-run=client -o yaml | kubectl apply -f -
+   
     - name: Copy Grafana values
       ansible.builtin.copy:
         src: grafana-values.yml
