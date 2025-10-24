@@ -1,0 +1,3 @@
+cluster_token: "$ANSIBLE_CLUSTER_TOKEN"
+grafana_password: "$GRAFANA_ADMIN_PASSWORD"
+RFC2136_KEY: "$RFC2136_KEY"
