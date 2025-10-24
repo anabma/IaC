@@ -222,7 +222,7 @@
           for i in {1..50}; do
             echo "Deployed check $i/50"
 
-            kubectl get pods -n argocd
+            echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
             
             kubectl wait --for=condition=available --timeout=6s \
               deployment/argocd-server \
