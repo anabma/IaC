@@ -168,4 +168,8 @@ cmt-server-setup:
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "trigger"
       when: on_success
+    - changes: 
+      - CMT/*.yaml
+    - changes: 
+      - CMT/*.yml
     - when: manual
