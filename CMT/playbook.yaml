@@ -290,13 +290,13 @@
           argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure &&
           echo "{{ argocd_password.stdout }}" > argoadmin.pw
 
-    # - name: ArgoCD create app
-    #   ansible.builtin.shell:
-    #     cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc
+    - name: ArgoCD create app
+      ansible.builtin.shell:
+        cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc
 
-    # - name: ArgoCD app status
-    #   ansible.builtin.shell:
-    #     cmd: argocd app get grp4
+    - name: ArgoCD app status
+      ansible.builtin.shell:
+        cmd: argocd app get grp4
 
     # - name: ArgoCD app Sync
     #   ansible.builtin.shell:
