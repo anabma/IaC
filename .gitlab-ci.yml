@@ -24,25 +24,10 @@ re-run:
 #    - mkdir -p docker/utils
 #    - cd docker/utils
     - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push ./Docker
-  
-
-build-utils-auto:
-  extends: ['.build-utils']
-  stage: build
-  image: docker
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-      changes: 
-        - Docker/Dockerfile
-    - if: $CI_COMMIT_BRANCH == "ml-pipeline"
-      changes: 
-        - Docker/Dockerfile
-
-build-utils-manual:
-  extends: ['.build-utils']
-  stage: build
-  image: docker
-  when: manual
+    changes:
+      - Docker/Dockerfile
+    when: manual
 
 build-skip:
   stage: build
@@ -96,10 +81,14 @@ tf-plan:
   script:
 #    - cd main
     - terraform plan
-  needs:
-#    - tf-init
-    - tf-lint
-    - tf-validate
+#  needs:
+##    - tf-init
+#    - tf-lint
+#    - tf-validate
+  rules:
+    - when: manual
+    - changes: 
+      - main/*.tf
 
 tf-apply:
   extends: ['.tf-init'] 
@@ -113,11 +102,14 @@ tf-apply:
   needs:
     - tf-plan
 #    - tf-init
-    - tf-lint
+  #  - tf-lint
   #  - tf-validate
   artifacts:
     paths:
       - CMT/inventory.yaml
+  rules:
+    - changes: 
+      - main/*.tf
 
 tf-destroy:
   extends: ['.tf-init'] 
@@ -131,10 +123,10 @@ tf-destroy:
 
     - cd ..
     - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh" || true
-  needs:
-#    - tf-init
-    - tf-lint
-    - tf-validate
+#  needs:
+##    - tf-init
+#    - tf-lint
+#    - tf-validate
 
 destroy-terminate:
   stage: iac-exec
@@ -171,8 +163,11 @@ cmt-server-setup:
         --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" 
         --extra-vars "grafana_password=$GRAFANA_ADMIN_PASSWORD" 
         CMT/playbook.yaml -vv
-  needs:
-    - tf-apply
+#  needs:
+#    - tf-apply
+  rules:
+    - when: on_success
+    - when: manual
 
 #cmt-argo-setup:
 #  extends: ['.cmt-init']
