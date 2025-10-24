@@ -115,10 +115,11 @@
 
     - name: Create SealedSecret
       ansible.builtin.shell: |
-        kubeseal --controller-name=sealed-secrets --controller-namespace=argocd \
-        --format yaml < /tmp/rfc2136-secret.yaml > /tmp/rfc2136-sealedsecret.yaml
+          kubeseal --controller-name=sealed-secrets \
+                  --controller-namespace=kube-system \
+                  --format yaml < /tmp/rfc2136-secret.yaml > /tmp/rfc2136-sealedsecret.yaml
       environment:
-        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+          KUBECONFIG: /etc/rancher/k3s/k3s.yaml
 
     - name: Apply SealedSecret to cluster
       ansible.builtin.shell: |
