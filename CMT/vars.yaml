@@ -1,2 +1,0 @@
-sealed-secret-crt: "$SEALED_SECRETS_CRT"
-sealed-secret-key: "$SEALED_SECRETS_KEY"
