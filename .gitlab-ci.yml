@@ -1,8 +1,15 @@
 stages:
+  - git
   - build
   - iac-init
   - iac-exec
   - cmt
+
+confirm:
+  stage: git
+  image: alpine:latest
+  script:
+    - echo "Confirm Pipeline"
 
 re-run:
   stage: build
