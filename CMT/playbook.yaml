@@ -147,7 +147,7 @@
           helm upgrade --install grafana grafana/grafana \
             --namespace monitoring \
             --values /tmp/grafana-values.yml \
-            --set adminPassword='{{ grafana_password }}' \
+            --set adminPassword="{{ grafana_password }}" \
             --wait --timeout=10m
       retries: 3
       delay: 10
