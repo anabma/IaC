@@ -65,17 +65,14 @@
   environment:
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml
   tasks:
-    - name: Write certificate to temp file
-      ansible.builtin.copy:
-        content: "{{ sealed_secret_crt }}"
-        dest: /tmp/sealed-secrets.crt
-        mode: '0600'
+    - name: Write certificate to temp file (decode from base64)
+      ansible.builtin.shell:
+        cmd: echo "{{ sealed_secret_crt }}" | base64 -d > /tmp/sealed-secrets.crt
+      
+    - name: Write key to temp file (decode from base64)
+      ansible.builtin.shell:
+        cmd: echo "{{ sealed_secret_key }}" | base64 -d > /tmp/sealed-secrets.key
 
-    - name: Write key to temp file
-      ansible.builtin.copy:
-        content: "{{ sealed_secret_key }}"
-        dest: /tmp/sealed-secrets.key
-        mode: '0600'
 
     - name: Create secret from files
       ansible.builtin.shell:
