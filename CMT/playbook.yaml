@@ -136,7 +136,7 @@
       failed_when: false
     
 
-   # LOKI STACK (Loki + Promtail i ett!)
+   # LOKI STACK + Promtail
     - name: Install Loki Stack
       ansible.builtin.shell:
         cmd: |
@@ -167,8 +167,8 @@
             --values /tmp/grafana-values.yml \
             --set adminPassword="{{ grafana_password }}" \
             --wait --timeout=10m
-      retries: 3
-      delay: 10
+      retries: 24
+      delay: 6
 
     - name: Wait for Grafana to be ready
       ansible.builtin.shell:
