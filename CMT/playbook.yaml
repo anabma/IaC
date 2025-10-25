@@ -225,7 +225,6 @@
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
           echo "grafana=$(kubectl get svc grafana -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
           echo "prometheus=$(kubectl get svc prometheus-server -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
-          echo "alertmanager=$(kubectl get svc prometheus-alertmanager -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
       register: ports
 
     - name: Display access info
