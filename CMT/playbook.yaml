@@ -58,6 +58,43 @@
       ansible.builtin.shell:
         cmd: curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && chmod 700 get_helm.sh && ./get_helm.sh
 
+
+- name: Restore SealedSecrets keypair
+  become: true
+  hosts: control_plane_1
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  tasks:
+    - name: Write certificate to temp file
+      ansible.builtin.copy:
+        content: "{{ sealed_secret_crt }}"
+        dest: /tmp/sealed-secrets.crt
+        mode: '0600'
+
+    - name: Write key to temp file
+      ansible.builtin.copy:
+        content: "{{ sealed_secret_key }}"
+        dest: /tmp/sealed-secrets.key
+        mode: '0600'
+
+    - name: Create secret from files
+      ansible.builtin.shell:
+        cmd: |
+          kubectl create secret tls sealed-secrets-key \
+            --cert=/tmp/sealed-secrets.crt \
+            --key=/tmp/sealed-secrets.key \
+            -n kube-system \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+    - name: Label the secret for SealedSecrets controller
+      ansible.builtin.shell:
+        cmd: |
+          kubectl label secret sealed-secrets-key \
+            -n kube-system \
+            sealedsecrets.bitnami.com/sealed-secrets-key=active \
+            --overwrite
+
+
 - name: Install SealedSecrets with Helm
   become: true
   hosts: control_plane_1
@@ -207,6 +244,7 @@
   - name: ArgoCD app status
     ansible.builtin.shell:
       cmd: argocd app get grp4
+
 
 
 - name: Apply SealedSecrets manifests
