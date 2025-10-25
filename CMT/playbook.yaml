@@ -76,6 +76,11 @@
         cmd: |
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
             --namespace kube-system --create-namespace --wait
+    - name: Copy SealedSecrets manifests to control plane
+      ansible.builtin.copy:
+        src: sealed-secrets/
+        dest: /tmp/sealed-secrets/
+        mode: '0644'
     - name: Apply SealedSecret in sealed-secrets directory
       ansible.builtin.shell:
         cmd: |
