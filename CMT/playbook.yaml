@@ -212,7 +212,6 @@
           - "   Password:     {{ grafana_password }}"
           - ""
           - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
-          - "Loki:         http://{{ hostvars['control_plane_1'].ansible_host }}:30100"
           - ""
           - "Metrics:  Prometheus"
           - "Logs:     Loki (ALL pods automatically!)"
