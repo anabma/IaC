@@ -31,7 +31,7 @@
   tasks:
     - name: Install and join worker
       ansible.builtin.shell:
-        cmd: curl -sfL https://get.k3s.io | K3S_TOKEN={{ cluster_token }} K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443 sh -s - agent --node-label svccontroller.k3s.cattle.io/enableb=true
+        cmd: curl -sfL https://get.k3s.io | K3S_TOKEN={{ cluster_token }} K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443 sh -s - agent --node-label svccontroller.k3s.cattle.io/enabled=true
 
 - name: k3s config
   become: true
