@@ -84,7 +84,7 @@
     - name: Apply SealedSecret in sealed-secrets directory
       ansible.builtin.shell:
         cmd: |
-          kubectl apply -f sealed-secrets/
+          kubectl apply -f /tmp/sealed-secrets/
 
 
 #CLAUDE FIX v2
