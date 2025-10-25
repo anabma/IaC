@@ -359,7 +359,7 @@
 
     - name: ArgoCD create app
       ansible.builtin.shell:
-        cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc --upsert
+        cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc --sync-source-branch cleanedup --upsert
 
     - name: ArgoCD app status
       ansible.builtin.shell:
