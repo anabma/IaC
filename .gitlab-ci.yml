@@ -104,7 +104,6 @@ tf-apply:
   extends: ['.tf-init'] 
   stage: iac-exec
   image: $CI_REGISTRY_IMAGE/utils:latest
-  when: manual
   script:
 #    - cd main
     - cat ../CMT/inventory.yaml
