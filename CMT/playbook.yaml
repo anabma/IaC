@@ -69,7 +69,7 @@
 
 - name: Install Sealed Secrets in K3s (single task)
   hosts: control_plane_1
-  become: yes
+  become: true
   tasks:
     - name: Apply latest Sealed Secrets controller
       ansible.builtin.shell: |
@@ -81,7 +81,7 @@
 
 - name: Create RFC2136 Kubernetes Secret
   hosts: control_plane_1
-  become: yes
+  become: true
   tasks:
     - name: Generate secret manifest
       ansible.builtin.copy:
@@ -360,9 +360,9 @@
       ansible.builtin.shell:
         cmd: argocd app get grp4
 
-    # - name: ArgoCD app Sync
-    #   ansible.builtin.shell:
-    #     cmd: argocd app sync grp4
+    - name: ArgoCD app Sync
+      ansible.builtin.shell:
+        cmd: argocd app sync grp4
 
     # - name: ArgoCD app status
     #   ansible.builtin.shell:
