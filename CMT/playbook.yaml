@@ -147,10 +147,10 @@
           helm upgrade --install grafana grafana/grafana \
             --namespace monitoring \
             --values /tmp/grafana-values.yml \
-            --set adminPassword="$GRAFANA_ADMIN_PASSWORD" \
-            --wait --timeout=6s
-      retries: 24
-      delay: 6
+            --set adminPassword='{{ grafana_password }}' \
+            --wait --timeout=10m
+      retries: 3
+      delay: 10
 
     - name: Wait for Grafana to be ready
       ansible.builtin.shell:
