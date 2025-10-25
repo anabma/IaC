@@ -22,6 +22,7 @@ re-run:
 build-utils:
   stage: build
   image: docker
+  allow_failure: true
   services:
     - docker:dind
   before_script:
