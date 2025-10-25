@@ -136,35 +136,19 @@
       failed_when: false
     
 
-    # LOKI - Log storage
-    - name: Install Loki
+   # LOKI STACK (Loki + Promtail i ett!)
+    - name: Install Loki Stack
       ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          helm upgrade --install loki grafana/loki \
+          helm upgrade --install loki grafana/loki-stack \
             --namespace monitoring \
-            --set loki.auth_enabled=false \
-            --set loki.commonConfig.replication_factor=1 \
-            --set singleBinary.replicas=1 \
-            --set singleBinary.persistence.enabled=true \
-            --set singleBinary.persistence.size=10Gi \
-            --set service.type=NodePort \
-            --set service.nodePort=30100 \
-            --timeout 10m \
-            --wait
-      retries: 2
-      delay: 10
-
-    # PROMTAIL - Log collector 
-    - name: Install Promtail
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          helm upgrade --install promtail grafana/promtail \
-            --namespace monitoring \
-            --set "config.clients[0].url=http://loki:3100/loki/api/v1/push" \
-            --timeout 10m \
-            --wait
+            --set loki.persistence.enabled=true \
+            --set loki.persistence.size=10Gi \
+            --set loki.persistence.storageClassName=local-path \
+            --set promtail.enabled=true \
+            --set grafana.enabled=false \
+            --wait --timeout=10m
       retries: 2
       delay: 10
 
