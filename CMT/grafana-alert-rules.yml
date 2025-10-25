@@ -1,120 +1,120 @@
-groups:
-  - name: grafana_alerts
-    interval: 1m
-    rules:
-      - uid: alert_high_memory
-        title: High Pod Memory Usage
-        condition: C
-        data:
-          - refId: A
-            queryType: ''
-            relativeTimeRange:
-              from: 10m
-              to: 0s
-            datasourceUid: prometheus_uid
-            model:
-              expr: 'sum(container_memory_working_set_bytes{pod!="",container!=""}) by (pod, namespace) / sum(container_spec_memory_limit_bytes{pod!="",container!=""}) by (pod, namespace) > 0.85'
-              intervalFactor: 2
-              refId: A
-          - refId: C
-            queryType: ''
-            datasourceUid: __expr__
-            model:
-              conditions:
-                - evaluator:
-                    params:
-                      - 0.85
-                    type: gt
-                  operator:
-                    type: and
-                  query:
-                    params:
-                      - A
-                  type: query
-              type: classic_conditions
-        noDataState: NoData
-        execErrState: Alerting
-        for: 1m
-        annotations:
-          description: 'Pod {{ $labels.pod }} in {{ $labels.namespace }} is using more than 85% memory'
-          summary: 'High memory usage detected'
-        labels:
-          severity: warning
+# groups:
+#   - name: grafana_alerts
+#     interval: 1m
+#     rules:
+#       - uid: alert_high_memory
+#         title: High Pod Memory Usage
+#         condition: C
+#         data:
+#           - refId: A
+#             queryType: ''
+#             relativeTimeRange:
+#               from: 10m
+#               to: 0s
+#             datasourceUid: prometheus_uid
+#             model:
+#               expr: 'sum(container_memory_working_set_bytes{pod!="",container!=""}) by (pod, namespace) / sum(container_spec_memory_limit_bytes{pod!="",container!=""}) by (pod, namespace) > 0.85'
+#               intervalFactor: 2
+#               refId: A
+#           - refId: C
+#             queryType: ''
+#             datasourceUid: __expr__
+#             model:
+#               conditions:
+#                 - evaluator:
+#                     params:
+#                       - 0.85
+#                     type: gt
+#                   operator:
+#                     type: and
+#                   query:
+#                     params:
+#                       - A
+#                   type: query
+#               type: classic_conditions
+#         noDataState: NoData
+#         execErrState: Alerting
+#         for: 1m
+#         annotations:
+#           description: 'Pod {{ $labels.pod }} in {{ $labels.namespace }} is using more than 85% memory'
+#           summary: 'High memory usage detected'
+#         labels:
+#           severity: warning
 
-      - uid: alert_pod_restart
-        title: Pod Restarting
-        condition: C
-        data:
-          - refId: A
-            queryType: ''
-            relativeTimeRange:
-              from: 10m
-              to: 0s
-            datasourceUid: prometheus_uid
-            model:
-              expr: 'increase(kube_pod_container_status_restarts_total[10m]) > 0'
-              intervalFactor: 2
-              refId: A
-          - refId: C
-            queryType: ''
-            datasourceUid: __expr__
-            model:
-              conditions:
-                - evaluator:
-                    params:
-                      - 0
-                    type: gt
-                  operator:
-                    type: and
-                  query:
-                    params:
-                      - A
-                  type: query
-              type: classic_conditions
-        noDataState: NoData
-        execErrState: Alerting
-        for: 1m
-        annotations:
-          description: 'Pod {{ $labels.pod }} has restarted'
-          summary: 'Pod restart detected'
-        labels:
-          severity: warning
+#       - uid: alert_pod_restart
+#         title: Pod Restarting
+#         condition: C
+#         data:
+#           - refId: A
+#             queryType: ''
+#             relativeTimeRange:
+#               from: 10m
+#               to: 0s
+#             datasourceUid: prometheus_uid
+#             model:
+#               expr: 'increase(kube_pod_container_status_restarts_total[10m]) > 0'
+#               intervalFactor: 2
+#               refId: A
+#           - refId: C
+#             queryType: ''
+#             datasourceUid: __expr__
+#             model:
+#               conditions:
+#                 - evaluator:
+#                     params:
+#                       - 0
+#                     type: gt
+#                   operator:
+#                     type: and
+#                   query:
+#                     params:
+#                       - A
+#                   type: query
+#               type: classic_conditions
+#         noDataState: NoData
+#         execErrState: Alerting
+#         for: 1m
+#         annotations:
+#           description: 'Pod {{ $labels.pod }} has restarted'
+#           summary: 'Pod restart detected'
+#         labels:
+#           severity: warning
 
-      - uid: alert_test
-        title: Test Alert Grafana
-        condition: C
-        data:
-          - refId: A
-            queryType: ''
-            relativeTimeRange:
-              from: 10m
-              to: 0s
-            datasourceUid: __expr__
-            model:
-              type: expr
-              expression: vector(1)
-              refId: A
-          - refId: C
-            queryType: ''
-            datasourceUid: __expr__
-            model:
-              conditions:
-                - evaluator:
-                    params:
-                      - 0
-                    type: gt
-                  operator:
-                    type: and
-                  query:
-                    params:
-                      - A
-                  type: query
-              type: classic_conditions
-        noDataState: NoData
-        execErrState: Alerting
-        for: 30s
-        annotations:
-          description: 'This is a test alert from Grafana'
-          summary: 'Test alert firing'
-        labels:
-          severity: info
+#       - uid: alert_test
+#         title: Test Alert Grafana
+#         condition: C
+#         data:
+#           - refId: A
+#             queryType: ''
+#             relativeTimeRange:
+#               from: 10m
+#               to: 0s
+#             datasourceUid: __expr__
+#             model:
+#               type: expr
+#               expression: vector(1)
+#               refId: A
+#           - refId: C
+#             queryType: ''
+#             datasourceUid: __expr__
+#             model:
+#               conditions:
+#                 - evaluator:
+#                     params:
+#                       - 0
+#                     type: gt
+#                   operator:
+#                     type: and
+#                   query:
+#                     params:
+#                       - A
+#                   type: query
+#               type: classic_conditions
+#         noDataState: NoData
+#         execErrState: Alerting
+#         for: 30s
+#         annotations:
+#           description: 'This is a test alert from Grafana'
+#           summary: 'Test alert firing'
+#         labels:
+#           severity: info

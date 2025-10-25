@@ -134,40 +134,11 @@
       delay: 6
       register: prom_wait
       failed_when: false
-
-    - name: Copy Grafana alertmanager config
-      ansible.builtin.copy:
-        src: grafana-alertmanager-config.yml
-        dest: /tmp/grafana-alertmanager-config.yml
-
-    - name: Create Grafana Alertmanager ConfigMap
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          kubectl create configmap grafana-alertmanager-config \
-            --from-file=/tmp/grafana-alertmanager-config.yml \
-            -n monitoring \
-            --dry-run=client -o yaml | kubectl apply -f -
-
-    - name: Copy Grafana alert rules
-      ansible.builtin.copy:
-        src: grafana-alert-rules.yml
-        dest: /tmp/grafana-alert-rules.yml
-
-    - name: Create Grafana Alert Rules ConfigMap
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          kubectl create configmap grafana-alert-rules \
-            --from-file=/tmp/grafana-alert-rules.yml \
-            -n monitoring \
-            --dry-run=client -o yaml | kubectl apply -f -
-   
-    - name: Copy Grafana values
+    
+    - name: Copy Grafana values with alerting
       ansible.builtin.copy:
         src: grafana-values.yml
         dest: /tmp/grafana-values.yml
-
 
     - name: Install Grafana
       ansible.builtin.shell:
@@ -176,16 +147,21 @@
           helm upgrade --install grafana grafana/grafana \
             --namespace monitoring \
             --values /tmp/grafana-values.yml \
-            --set adminPassword="{{ grafana_password }}" \
+            --set adminPassword="$GRAFANA_ADMIN_PASSWORD" \
             --wait --timeout=6s
       retries: 24
       delay: 6
 
-    - name: Verify ConfigMaps
+    - name: Wait for Grafana to be ready
       ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          kubectl get configmap -n monitoring | grep grafana
+          kubectl wait --for=condition=ready pod \
+            -l app.kubernetes.io/name=grafana \
+            -n monitoring \
+            --timeout=300s
+      retries: 3
+      delay: 10
 
     - name: Get NodePorts
       ansible.builtin.shell:
@@ -206,7 +182,6 @@
           - "Grafana:      http://{{ hostvars['control_plane_1'].ansible_host }}:30300"
           - "              admin / $GRAFANA_ADMIN_PASSWORD"
           - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
-          - "Alertmanager: http://{{ hostvars['control_plane_1'].ansible_host }}:3093"
           - ""
           - "Discord webhook configured!"
           - "=========================================="

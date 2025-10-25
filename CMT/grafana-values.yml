@@ -1,22 +1,221 @@
 adminUser: admin
 
-
 persistence:
   enabled: true
   size: 5Gi
   storageClassName: local-path
 
+# Aktivera unified alerting
+grafana.ini:
+  unified_alerting:
+    enabled: true
+  alerting:
+    enabled: false
+
+# Prometheus datasource
 datasources:
   datasources.yaml:
     apiVersion: 1
     datasources:
       - name: Prometheus
         type: prometheus
+        uid: prometheus_uid
         url: http://prometheus-server.monitoring.svc.cluster.local
         access: proxy
         isDefault: true
         editable: true
 
+# Alert rules 
+alerting:
+  rules.yaml:
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: grafana_alerts
+        folder: Alerts
+        interval: 1m
+        rules:
+          # Test alert - fyrar ALLTID
+          - uid: alert_test
+            title: Test Alert Grafana
+            condition: B
+            data:
+              - refId: A
+                queryType: ''
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: math
+                  expression: '1'
+                  refId: A
+              - refId: B
+                queryType: ''
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator:
+                        params: [0]
+                        type: gt
+                      operator:
+                        type: and
+                  refId: B
+            noDataState: NoData
+            execErrState: Alerting
+            for: 10s
+            annotations:
+              description: 'This is a test alert from Grafana - it always fires!'
+              summary: 'Test alert firing'
+            labels:
+              severity: info
+
+          # High memory alert
+          - uid: alert_high_memory
+            title: High Pod Memory Usage
+            condition: D
+            data:
+              - refId: A
+                queryType: ''
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus_uid
+                model:
+                  expr: 'sum(container_memory_working_set_bytes{pod!="",container!=""}) by (pod, namespace) / sum(container_spec_memory_limit_bytes{pod!="",container!=""}) by (pod, namespace)'
+                  refId: A
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+              - refId: C
+                queryType: ''
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  refId: C
+              - refId: D
+                queryType: ''
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: C
+                  conditions:
+                    - evaluator:
+                        params: [0.85]
+                        type: gt
+                      operator:
+                        type: and
+                  refId: D
+            noDataState: NoData
+            execErrState: Alerting
+            for: 1m
+            annotations:
+              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is using more than 85% memory'
+              summary: 'High memory usage detected'
+            labels:
+              severity: warning
+
+          # Pod restart alert
+          - uid: alert_pod_restart
+            title: Pod Restarting
+            condition: D
+            data:
+              - refId: A
+                queryType: ''
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: prometheus_uid
+                model:
+                  expr: 'increase(kube_pod_container_status_restarts_total[10m])'
+                  refId: A
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+              - refId: C
+                queryType: ''
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: reduce
+                  expression: A
+                  reducer: last
+                  refId: C
+              - refId: D
+                queryType: ''
+                relativeTimeRange:
+                  from: 600
+                  to: 0
+                datasourceUid: __expr__
+                model:
+                  type: threshold
+                  expression: C
+                  conditions:
+                    - evaluator:
+                        params: [0]
+                        type: gt
+                      operator:
+                        type: and
+                  refId: D
+            noDataState: NoData
+            execErrState: Alerting
+            for: 1m
+            annotations:
+              description: 'Pod {{ $labels.pod }} has restarted in the last 10 minutes'
+              summary: 'Pod restart detected'
+            labels:
+              severity: warning
+
+  # Discord webhook kontakt
+  contactpoints.yaml:
+    apiVersion: 1
+    contactPoints:
+      - orgId: 1
+        name: discord_webhook
+        receivers:
+          - uid: discord_contact
+            type: discord
+            settings:
+              url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
+              message: |
+                🚨 **{{ .GroupLabels.alertname }}**
+                
+                **Status:** {{ .Status }}
+                {{ if .CommonLabels.severity }}**Severity:** {{ .CommonLabels.severity }}{{ end }}
+                {{ if .CommonLabels.pod }}**Pod:** {{ .CommonLabels.pod }}{{ end }}
+                {{ if .CommonLabels.namespace }}**Namespace:** {{ .CommonLabels.namespace }}{{ end }}
+                
+                {{ range .Alerts }}
+                📝 {{ .Annotations.description }}
+                {{ end }}
+              title: 'Grafana Alert: {{ .GroupLabels.alertname }}'
+              use_discord_username: false
+
+  # Alert routing policy
+  policies.yaml:
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: discord_webhook
+        group_by: ['alertname', 'grafana_folder']
+        group_wait: 10s
+        group_interval: 10s
+        repeat_interval: 4h
+
+# Dashboards
 dashboardProviders:
   dashboardproviders.yaml:
     apiVersion: 1
@@ -49,6 +248,7 @@ dashboards:
       revision: 1
       datasource: Prometheus
 
+# Service config
 service:
   type: NodePort
   port: 80
@@ -56,5 +256,3 @@ service:
 
 ingress:
   enabled: false
-
-

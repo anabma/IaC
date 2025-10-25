@@ -1,37 +1,37 @@
-global:
-  resolve_timeout: 5m
-  slack_api_url: ''
+# global:
+#   resolve_timeout: 5m
+#   slack_api_url: ''
 
-inhibit_rules: []
+# inhibit_rules: []
 
-route:
-  receiver: discord_webhook
-  group_by:
-    - alertname
-    - cluster
-    - service
-  group_wait: 10s
-  group_interval: 10s
-  repeat_interval: 4h
-  routes:
-    - receiver: discord_webhook
-      group_by:
-        - alertname
-        - pod
-        - namespace
-      continue: false
+# route:
+#   receiver: discord_webhook
+#   group_by:
+#     - alertname
+#     - cluster
+#     - service
+#   group_wait: 10s
+#   group_interval: 10s
+#   repeat_interval: 4h
+#   routes:
+#     - receiver: discord_webhook
+#       group_by:
+#         - alertname
+#         - pod
+#         - namespace
+#       continue: false
 
-receivers:
-  - name: discord_webhook
-    discord_configs:
-      - webhook_url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
-        title: '{{ .GroupLabels.alertname }}'
-        message: |
-          {{ range .Alerts -}}
-          **Alert:** {{ .Labels.alertname }}
-          **Severity:** {{ .Labels.severity }}
-          **Pod:** {{ .Labels.pod }}
-          **Namespace:** {{ .Labels.namespace }}
-          **Description:** {{ .Annotations.description }}
-          {{ end }}
-        send_resolved: true
+# receivers:
+#   - name: discord_webhook
+#     discord_configs:
+#       - webhook_url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
+#         title: '{{ .GroupLabels.alertname }}'
+#         message: |
+#           {{ range .Alerts -}}
+#           **Alert:** {{ .Labels.alertname }}
+#           **Severity:** {{ .Labels.severity }}
+#           **Pod:** {{ .Labels.pod }}
+#           **Namespace:** {{ .Labels.namespace }}
+#           **Description:** {{ .Annotations.description }}
+#           {{ end }}
+#         send_resolved: true
