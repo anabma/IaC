@@ -197,7 +197,6 @@
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
           echo "grafana=$(kubectl get svc grafana -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
           echo "prometheus=$(kubectl get svc prometheus-server -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
-          echo "alertmanager=$(kubectl get svc prometheus-alertmanager -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
       register: ports
 
     - name: Display access info
@@ -212,7 +211,6 @@
           - "   Password:     {{ grafana_password }}"
           - ""
           - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
-          - "Loki:         http://{{ hostvars['control_plane_1'].ansible_host }}:30100"
           - ""
           - "Metrics:  Prometheus"
           - "Logs:     Loki (ALL pods automatically!)"

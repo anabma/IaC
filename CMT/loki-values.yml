@@ -15,7 +15,3 @@ singleBinary:
     enabled: true
     size: 10Gi
     storageClass: local-path
-
-service:
-  type: NodePort
-  nodePort: 30100
