@@ -84,7 +84,7 @@
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
             --namespace kube-system --create-namespace
             
-# MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS
+# MONITORING AND LOGS STACK - PROMETHEUS, LOKI, PROMTAIL AND GRAFANA
 - name: Install Monitoring Stack
   become: true
   hosts: control_plane_1
@@ -100,6 +100,7 @@
           helm repo add grafana https://grafana.github.io/helm-charts
           helm repo update
 
+  # PROMETHEUS
     - name: Copy Prometheus values
       ansible.builtin.copy:
         src: prometheus-values.yml
@@ -134,6 +135,40 @@
       register: prom_wait
       failed_when: false
     
+
+    # LOKI - Log storage
+    - name: Install Loki
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          helm upgrade --install loki grafana/loki \
+            --namespace monitoring \
+            --set loki.auth_enabled=false \
+            --set loki.commonConfig.replication_factor=1 \
+            --set singleBinary.replicas=1 \
+            --set singleBinary.persistence.enabled=true \
+            --set singleBinary.persistence.size=10Gi \
+            --set service.type=NodePort \
+            --set service.nodePort=30100 \
+            --timeout 10m \
+            --wait
+      retries: 2
+      delay: 10
+
+    # PROMTAIL - Log collector 
+    - name: Install Promtail
+      ansible.builtin.shell:
+        cmd: |
+          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+          helm upgrade --install promtail grafana/promtail \
+            --namespace monitoring \
+            --set "config.clients[0].url=http://loki:3100/loki/api/v1/push" \
+            --timeout 10m \
+            --wait
+      retries: 2
+      delay: 10
+
+  # GRAFANA WITH DISCORD ALERTS
     - name: Copy Grafana values with alerting
       ansible.builtin.copy:
         src: grafana-values.yml
@@ -175,15 +210,24 @@
       ansible.builtin.debug:
         msg:
           - "=========================================="
-          - "   MONITORING DEPLOYED WITH DISCORD ALERTS"
+          - "   FULL MONITORING STACK DEPLOYED!"
           - "=========================================="
           - ""
           - "Grafana:      http://{{ hostvars['control_plane_1'].ansible_host }}:30300"
-          - "              admin / $GRAFANA_ADMIN_PASSWORD"
-          - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
+          - "   Username:     admin"
+          - "   Password:     {{ grafana_password }}"
           - ""
-          - "Discord webhook configured!"
+          - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
+          - "Loki:         http://{{ hostvars['control_plane_1'].ansible_host }}:30100"
+          - ""
+          - "Metrics:  Prometheus"
+          - "Logs:     Loki (ALL pods automatically!)"
+          - "Alerts:   Discord webhook"
+          - ""
+          - "In Grafana → Explore → Select 'Loki' to see logs!"
+          - ""
           - "=========================================="
+
     - name: Display test info
       ansible.builtin.debug:
         msg:

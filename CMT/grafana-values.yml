@@ -25,6 +25,12 @@ datasources:
         isDefault: true
         editable: true
 
+      - name: Loki
+        type: loki
+        url: http://loki:3100
+        access: proxy
+        editable: true
+
 # Alert rules (larmen!)
 alerting:
   rules.yaml:

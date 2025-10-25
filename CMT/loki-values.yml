@@ -1,0 +1,15 @@
+loki:
+  auth_enabled: false
+  commonConfig:
+    replication_factor: 1
+
+singleBinary:
+  replicas: 1
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: local-path
+
+service:
+  type: NodePort
+  nodePort: 30100
