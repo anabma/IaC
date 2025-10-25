@@ -175,5 +175,3 @@ cmt-server-setup:
         --extra-vars "sealed_secret_crt=$SEALED_SECRETS_CRT"
         --extra-vars "sealed_secret_key=$SEALED_SECRETS_KEY"
         CMT/playbook.yaml -vv
-  needs:
-    - tf-apply
