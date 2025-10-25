@@ -85,35 +85,35 @@
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
             --namespace kube-system --create-namespace
 
-- name: Create RFC2136 Kubernetes Secret
-  hosts: control_plane_1
-  become: true
-  tasks:
-    - name: Generate secret manifest
-      ansible.builtin.copy:
-        dest: /tmp/rfc2136-secret.yaml
-        content: |
-          apiVersion: v1
-          kind: Secret
-          metadata:
-            name: rfc2136-credentials
-            namespace: argocd
-          type: Opaque
-          data:
-            tsig_secret_key: "{{ RFC2136_KEY }}"
-
-    - name: Create SealedSecret
-      ansible.builtin.shell: |
-        kubeseal --controller-name=sealed-secrets --controller-namespace=argocd \
-        --format yaml < /tmp/rfc2136-secret.yaml > /tmp/rfc2136-sealedsecret.yaml
-      environment:
-        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-
-    - name: Apply SealedSecret to cluster
-      ansible.builtin.shell: |
-        kubectl apply -f /tmp/rfc2136-sealedsecret.yaml
-      environment:
-        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+#- name: Create RFC2136 Kubernetes Secret
+#  hosts: control_plane_1
+#  become: true
+#  tasks:
+#    - name: Generate secret manifest
+#      ansible.builtin.copy:
+#        dest: /tmp/rfc2136-secret.yaml
+#        content: |
+#          apiVersion: v1
+#          kind: Secret
+#          metadata:
+#            name: rfc2136-credentials
+#            namespace: argocd
+#          type: Opaque
+#          data:
+#            tsig_secret_key: "{{ RFC2136_KEY }}"
+#
+#    - name: Create SealedSecret
+#      ansible.builtin.shell: |
+#        kubeseal --controller-name=sealed-secrets --controller-namespace=argocd \
+#        --format yaml < /tmp/rfc2136-secret.yaml > /tmp/rfc2136-sealedsecret.yaml
+#      environment:
+#        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+#
+#    - name: Apply SealedSecret to cluster
+#      ansible.builtin.shell: |
+#        kubectl apply -f /tmp/rfc2136-sealedsecret.yaml
+#      environment:
+#        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
 
 
         
