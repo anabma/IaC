@@ -167,7 +167,6 @@ cmt-server-setup:
   extends: ['.cmt-init']
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
-  when: manual
   script:
     - ansible-playbook -i CMT/inventory.yaml
         --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" 
