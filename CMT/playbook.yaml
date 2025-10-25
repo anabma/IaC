@@ -61,11 +61,12 @@
 - name: Install SealedSecrets with Helm
   become: true
   hosts: control_plane_1
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
   tasks:
     - name: Add sealed-secrets Helm repo
       ansible.builtin.shell: 
         cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml; chown $USER:$USER $KUBECONFIG
           echo "adding sealed-secrets Helm repo..."
           helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
           echo "helm repo updating..."
