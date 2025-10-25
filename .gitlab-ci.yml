@@ -1,0 +1,178 @@
+stages:
+  - build
+  - iac-init
+  - iac-exec
+  - cmt
+
+re-run:
+  stage: build
+  when: manual
+  image: alpine/curl:latest
+  script:
+    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/trigger/pipeline?token=${GITLAB_PIPELINE_TROGGER_TOKEN}&ref=${CI_COMMIT_BRANCH}"
+    - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}" 
+
+.build-utils:
+  stage: build
+  image: docker
+  services:
+    - docker:dind
+  before_script:
+    #- unset DOCKER_HOST
+    - docker login --username $CI_REGISTRY_USER --password $CI_REGISTRY_PASSWORD $CI_REGISTRY
+  script:
+#    - mkdir -p docker/utils
+#    - cd docker/utils
+    - docker buildx build --cache-from $CI_REGISTRY_IMAGE/utils:latest --tag $CI_REGISTRY_IMAGE/utils:latest --push ./Docker
+  
+
+build-utils-auto:
+  extends: ['.build-utils']
+  stage: build
+  image: docker
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes: 
+        - Docker/Dockerfile
+    - if: $CI_COMMIT_BRANCH == "ml-pipeline"
+      changes: 
+        - Docker/Dockerfile
+
+build-utils-manual:
+  extends: ['.build-utils']
+  stage: build
+  image: docker
+  when: manual
+
+build-skip:
+  stage: build
+  image: docker
+  when: manual
+  script:
+    - echo "skip"
+
+tf-lint:
+  stage: iac-init
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+    - cd main
+    - tflint
+
+.tf-init:
+  stage: iac-init
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  before_script:
+    - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
+    - cd main
+    - export TF_STATE_NAME=default
+    - terraform init -backend-config="address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME" -backend-config="lock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="unlock_address=https://gitlab.com/api/v4/projects/73543653/terraform/state/$TF_STATE_NAME/lock" -backend-config="username=gitlab-ci-token" -backend-config="password=$CI_JOB_TOKEN" -backend-config="lock_method=POST" -backend-config="unlock_method=DELETE" -backend-config="retry_wait_min=5"
+  artifacts:
+    paths:
+      - main/.terraform
+      - main/.terraform.lock.hcl
+  dependencies:
+    - tf-lint
+
+tf-validate:
+  extends: ['.tf-init'] 
+  stage: iac-init
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+#    - cd main
+    - terraform validate
+  needs:
+    - tf-lint
+
+tf-plan:
+  extends: ['.tf-init'] 
+  stage: iac-exec
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+#    - cd main
+    - terraform plan
+  needs:
+#    - tf-init
+    - tf-lint
+    - tf-validate
+
+tf-apply:
+  extends: ['.tf-init'] 
+  stage: iac-exec
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+#    - cd main
+    - cat ../CMT/inventory.yaml
+    - terraform apply -auto-approve
+    - cat ../CMT/inventory.yaml
+  needs:
+    - tf-plan
+#    - tf-init
+    - tf-lint
+  #  - tf-validate
+  artifacts:
+    paths:
+      - CMT/inventory.yaml
+
+tf-destroy:
+  extends: ['.tf-init'] 
+  stage: iac-exec
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  when: manual
+  script:
+#    - cd main
+    - export TF_STATE_NAME=default
+    - terraform destroy -auto-approve
+
+    - cd ..
+    - ssh root@23.88.73.167 -p 22 -i keys/worker_key -o StrictHostKeyChecking=no "bash /usr/local/bin/*.sh" || true
+  needs:
+#    - tf-init
+    - tf-lint
+    - tf-validate
+
+destroy-terminate:
+  stage: iac-exec
+  image: alpine/curl:latest
+  script:
+  - echo Destroy Triggered - Pipeline Terminated
+  - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}"
+
+  needs:
+    - tf-destroy
+
+.cmt-init:
+  stage: cmt
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  before_script:
+    - echo "root @'$(pwd)'"
+    # - ls -al
+    # - ls keys -al
+    # - ls CMT -al
+    # - ls main -al .
+
+    - echo "$SSH_KEY" | base64 -d > keys/key; chmod 600 keys/key;
+    - echo "$WORKER_KEY" | base64 -d > keys/worker_key; chmod 600 keys/worker_key;
+    - ls keys -al
+
+    - export ANSIBLE_HOST_KEY_CHECKING=False
+
+cmt-server-setup:
+  extends: ['.cmt-init']
+  stage: cmt
+  image: $CI_REGISTRY_IMAGE/utils:latest
+  script:
+    - ansible-playbook -i CMT/inventory.yaml 
+        --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" 
+        --extra-vars "grafana_password=$GRAFANA_ADMIN_PASSWORD" 
+        CMT/playbook.yaml -vv
+  needs:
+    - tf-apply
+
+#cmt-argo-setup:
+#  extends: ['.cmt-init']
+#  stage: cmt
+#  image: $CI_REGISTRY_IMAGE/utils:latest
+#  script:
+#    - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook-argo.yaml -vv
+#  needs:
+#    - cmt-server-setup
