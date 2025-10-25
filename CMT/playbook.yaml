@@ -58,33 +58,6 @@
       ansible.builtin.shell:
         cmd: curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && chmod 700 get_helm.sh && ./get_helm.sh
 
-- name: Install SealedSecrets with Helm
-  become: true
-  hosts: control_plane_1
-  environment:
-    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-  tasks:
-    - name: Add sealed-secrets Helm repo
-      ansible.builtin.shell: 
-        cmd: |
-          echo "adding sealed-secrets Helm repo..."
-          helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
-          echo "helm repo updating..."
-          helm repo update
-    - name: Install SealedSecrets controller
-      ansible.builtin.shell: 
-        cmd: |
-          helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
-            --namespace kube-system --create-namespace --wait
-    - name: Copy SealedSecrets manifests to control plane
-      ansible.builtin.copy:
-        src: sealed-secrets/
-        dest: /tmp/sealed-secrets/
-        mode: '0644'
-    - name: Apply SealedSecret in sealed-secrets directory
-      ansible.builtin.shell:
-        cmd: |
-          kubectl apply -f /tmp/sealed-secrets/
 
 
 #CLAUDE FIX v2
@@ -172,6 +145,7 @@
 #    ansible.builtin.shell:
 #      cmd: argocd app list
 
+
   - name: ArgoCD create app
     ansible.builtin.shell:
       cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc --upsert
@@ -187,3 +161,32 @@
   - name: ArgoCD app status
     ansible.builtin.shell:
       cmd: argocd app get grp4
+
+
+- name: Install SealedSecrets with Helm
+  become: true
+  hosts: control_plane_1
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  tasks:
+    - name: Add sealed-secrets Helm repo
+      ansible.builtin.shell: 
+        cmd: |
+          echo "adding sealed-secrets Helm repo..."
+          helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
+          echo "helm repo updating..."
+          helm repo update
+    - name: Install SealedSecrets controller
+      ansible.builtin.shell: 
+        cmd: |
+          helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
+            --namespace kube-system --create-namespace --wait
+    - name: Copy SealedSecrets manifests to control plane
+      ansible.builtin.copy:
+        src: sealed-secrets/
+        dest: /tmp/sealed-secrets/
+        mode: '0644'
+    - name: Apply SealedSecret in sealed-secrets directory
+      ansible.builtin.shell:
+        cmd: |
+          kubectl apply -f /tmp/sealed-secrets/
