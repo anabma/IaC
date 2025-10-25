@@ -65,6 +65,11 @@
   environment:
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml
   tasks:
+    - name: Delete any existing sealed-secrets keys
+      ansible.builtin.shell:
+        cmd: kubectl delete secret -n kube-system -l sealedsecrets.bitnami.com/sealed-secrets-key=active
+      ignore_errors: true
+
     - name: Write certificate to temp file (decode from base64)
       ansible.builtin.shell:
         cmd: echo "{{ sealed_secret_crt }}" | base64 -d > /tmp/sealed-secrets.crt
