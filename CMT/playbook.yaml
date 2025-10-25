@@ -31,7 +31,7 @@
   tasks:
     - name: Install and join worker
       ansible.builtin.shell:
-        cmd: curl -sfL https://get.k3s.io | K3S_TOKEN={{ cluster_token }} K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443 sh -s - agent --node-label svccontroller.k3s.cattle.io/enableb=true
+        cmd: curl -sfL https://get.k3s.io | K3S_TOKEN={{ cluster_token }} K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443 sh -s - agent --node-label svccontroller.k3s.cattle.io/enabled=true
 
 - name: k3s config
   become: true
@@ -128,7 +128,7 @@
           helm repo add grafana https://grafana.github.io/helm-charts
           helm repo update
 
-      
+  # PROMETHEUS
     - name: Copy Prometheus values
       ansible.builtin.copy:
         src: prometheus-values.yml
@@ -141,7 +141,11 @@
           helm upgrade --install prometheus prometheus-community/prometheus \
             --namespace monitoring \
             --values /tmp/prometheus-values.yml \
-            --timeout 10m
+            --timeout 6s
+
+          kubectl get pods -n monitoring
+      retries: 24
+      delay: 6
 
     - name: Wait for Prometheus pods to start
       ansible.builtin.shell:
@@ -162,40 +166,31 @@
       delay: 6
       register: prom_wait
       failed_when: false
+    
 
-    - name: Copy Grafana alertmanager config
-      ansible.builtin.copy:
-        src: grafana-alertmanager-config.yml
-        dest: /tmp/grafana-alertmanager-config.yml
-
-    - name: Create Grafana Alertmanager ConfigMap
+   # LOKI STACK + Promtail
+    - name: Install Loki Stack
       ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          kubectl create configmap grafana-alertmanager-config \
-            --from-file=/tmp/grafana-alertmanager-config.yml \
-            -n monitoring \
-            --dry-run=client -o yaml | kubectl apply -f -
+          helm upgrade --install loki grafana/loki-stack \
+            --namespace monitoring \
+            --set loki.persistence.enabled=true \
+            --set loki.persistence.size=10Gi \
+            --set loki.persistence.storageClassName=local-path \
+            --set promtail.enabled=true \
+            --set grafana.enabled=false \
+            --wait --timeout=6s
 
-    - name: Copy Grafana alert rules
-      ansible.builtin.copy:
-        src: grafana-alert-rules.yml
-        dest: /tmp/grafana-alert-rules.yml
+          kubectl get pods -n monitoring
+      retries: 24
+      delay: 6
 
-    - name: Create Grafana Alert Rules ConfigMap
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          kubectl create configmap grafana-alert-rules \
-            --from-file=/tmp/grafana-alert-rules.yml \
-            -n monitoring \
-            --dry-run=client -o yaml | kubectl apply -f -
-   
-    - name: Copy Grafana values
+  # GRAFANA WITH DISCORD ALERTS
+    - name: Copy Grafana values with alerting
       ansible.builtin.copy:
         src: grafana-values.yml
         dest: /tmp/grafana-values.yml
-
 
     - name: Install Grafana
       ansible.builtin.shell:
@@ -206,14 +201,23 @@
             --values /tmp/grafana-values.yml \
             --set adminPassword="{{ grafana_password }}" \
             --wait --timeout=6s
+
+          kubectl get pods -n monitoring
       retries: 24
       delay: 6
 
-    - name: Verify ConfigMaps
+    - name: Wait for Grafana to be ready
       ansible.builtin.shell:
         cmd: |
           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          kubectl get configmap -n monitoring | grep grafana
+          kubectl wait --for=condition=ready pod \
+            -l app.kubernetes.io/name=grafana \
+            -n monitoring \
+            --timeout=6s
+
+          kubectl get pods -n monitoring
+      retries: 24
+      delay: 6
 
     - name: Get NodePorts
       ansible.builtin.shell:
@@ -228,16 +232,23 @@
       ansible.builtin.debug:
         msg:
           - "=========================================="
-          - "   MONITORING DEPLOYED WITH DISCORD ALERTS"
+          - "   FULL MONITORING STACK DEPLOYED!"
           - "=========================================="
           - ""
           - "Grafana:      http://{{ hostvars['control_plane_1'].ansible_host }}:30300"
-          - "              admin / $GRAFANA_ADMIN_PASSWORD"
-          - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
-          - "Alertmanager: http://{{ hostvars['control_plane_1'].ansible_host }}:3093"
+          - "   Username:     admin"
+          - "   Password:     {{ grafana_password }}"
           - ""
-          - "Discord webhook configured!"
+          - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
+          - ""
+          - "Metrics:  Prometheus"
+          - "Logs:     Loki (ALL pods automatically!)"
+          - "Alerts:   Discord webhook"
+          - ""
+          - "In Grafana → Explore → Select 'Loki' to see logs!"
+          - ""
           - "=========================================="
+
     - name: Display test info
       ansible.builtin.debug:
         msg:
@@ -297,7 +308,8 @@
             deployment/argocd-repo-server \
             -n argocd
 
-          echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
+          kubectl get pods -n argocd
+#          echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
       retries: 24
       delay: 6
       register: wait
@@ -342,7 +354,7 @@
 
     - name: ArgoCD create app
       ansible.builtin.shell:
-        cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc
+        cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc --upsert
 
     - name: ArgoCD app status
       ansible.builtin.shell:
