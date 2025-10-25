@@ -6,7 +6,6 @@
   tasks:
     - name: run ping
       ansible.builtin.ping:
-
 - name: k3s deploy mk1
   become: true
   hosts: control_plane_1
@@ -14,8 +13,7 @@
     - name: Init k3s mk1
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
-        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init --tls-san control-plane-1.group-4.doe24.chas-lab.dev --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
-
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --cluster-init --tls-san control-plane-1.group-4.doe24.chas-lab.dev  --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
 - name: k3s deploy step2
   hosts: control_plane_2, control_plane_3
   become: true
@@ -23,15 +21,14 @@
     - name: Join control plane servers
       ansible.builtin.shell:
         creates: /etc/rancher/k3s/k3s.yaml
-        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }} sh -s - server --server https://{{ hostvars['control_plane_1'].ansible_host }}:6443 --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
-
+        cmd: curl -sfl https://get.k3s.io | K3S_TOKEN={{ cluster_token }}  sh -s - server --server https://{{ hostvars['control_plane_1'].ansible_host }}:6443 --node-taint "node-role.kubernetes.io/control-plane=true:NoSchedule"
 - name: Join worker node
   hosts: worker_1
   become: true
   tasks:
     - name: Install and join worker
       ansible.builtin.shell:
-        cmd: curl -sfL https://get.k3s.io | K3S_TOKEN={{ cluster_token }} K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443 sh -s - agent --node-label svccontroller.k3s.cattle.io/enabled=true
+        cmd: curl -sfL https://get.k3s.io | K3S_TOKEN={{ cluster_token }} K3S_URL=https://{{ hostvars['control_plane_1'].ansible_host }}:6443 sh -s - agent --node-label svccontroller.k3s.cattle.io/enable=true
 
 - name: k3s config
   become: true
@@ -60,227 +57,27 @@
     - name: Download Helm
       ansible.builtin.shell:
         cmd: curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 && chmod 700 get_helm.sh && ./get_helm.sh
-#   - name: install nginx
-#     ansible.builtin.shell:
-#       cmd: 
-#         - helm repo add bitnami https://charts.bitnami.com/bitnami && export KUBECONFIG=/etc/rancher/k3s/k3s.yaml && helm install nginx bitnami/nginx 
-
 
 - name: Install SealedSecrets with Helm
   become: true
   hosts: control_plane_1
   tasks:
     - name: Add sealed-secrets Helm repo
-      ansible.builtin.shell:
+      ansible.builtin.shell: 
         cmd: |
           echo "adding sealed-secrets Helm repo..."
           helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
           echo "helm repo updating..."
           helm repo update
-
     - name: Install SealedSecrets controller
-      ansible.builtin.shell:
+      ansible.builtin.shell: 
         cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
-            --namespace kube-system --create-namespace
-
-#- name: Create RFC2136 Kubernetes Secret
-#  hosts: control_plane_1
-#  become: true
-#  tasks:
-#    - name: Generate secret manifest
-#      ansible.builtin.copy:
-#        dest: /tmp/rfc2136-secret.yaml
-#        content: |
-#          apiVersion: v1
-#          kind: Secret
-#          metadata:
-#            name: rfc2136-credentials
-#            namespace: argocd
-#          type: Opaque
-#          data:
-#            tsig_secret_key: "{{ RFC2136_KEY }}"
-#
-#    - name: Create SealedSecret
-#      ansible.builtin.shell: |
-#        kubeseal --controller-name=sealed-secrets --controller-namespace=argocd \
-#        --format yaml < /tmp/rfc2136-secret.yaml > /tmp/rfc2136-sealedsecret.yaml
-#      environment:
-#        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-#
-#    - name: Apply SealedSecret to cluster
-#      ansible.builtin.shell: |
-#        kubectl apply -f /tmp/rfc2136-sealedsecret.yaml
-#      environment:
-#        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-
-
-        
-
-# MONITORING STACK - PROMETHEUS & GRAFANA WITH DISCORD ALERTS
-- name: Install Monitoring Stack
-  become: true
-  hosts: control_plane_1
-  tasks:
-    - name: Create monitoring namespace
-      ansible.builtin.shell:
-        cmd: kubectl create namespace monitoring || true
-
-    - name: Add Helm repos
+            --namespace kube-system --create-namespace --wait
+    - name: Apply SealedSecret in sealed-secrets directory
       ansible.builtin.shell:
         cmd: |
-          helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-          helm repo add grafana https://grafana.github.io/helm-charts
-          helm repo update
-
-  # PROMETHEUS
-    - name: Copy Prometheus values
-      ansible.builtin.copy:
-        src: prometheus-values.yml
-        dest: /tmp/prometheus-values.yml
-
-    - name: Install Prometheus
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          helm upgrade --install prometheus prometheus-community/prometheus \
-            --namespace monitoring \
-            --values /tmp/prometheus-values.yml \
-            --timeout 6s
-
-          kubectl get pods -n monitoring
-      retries: 24
-      delay: 6
-
-    - name: Wait for Prometheus pods to start
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          for i in {1..60}; do
-            ready=$(kubectl get pods -n monitoring -l app.kubernetes.io/name=prometheus -o jsonpath='{.items[*].status.containerStatuses[*].ready}' | grep -o true | wc -l)
-            if [ "$ready" -gt 0 ]; then
-              echo "Prometheus pods are starting/ready"
-              exit 0
-            fi
-            echo "Waiting for Prometheus pods... ($i/60)"
-            sleep 10
-          done
-          echo "Warning: Prometheus not fully ready yet, but continuing..."
-          exit 0
-      retries: 24
-      delay: 6
-      register: prom_wait
-      failed_when: false
-    
-
-   # LOKI STACK + Promtail
-    - name: Install Loki Stack
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          helm upgrade --install loki grafana/loki-stack \
-            --namespace monitoring \
-            --set loki.persistence.enabled=true \
-            --set loki.persistence.size=10Gi \
-            --set loki.persistence.storageClassName=local-path \
-            --set promtail.enabled=true \
-            --set grafana.enabled=false \
-            --wait --timeout=6s
-
-          kubectl get pods -n monitoring
-      retries: 24
-      delay: 6
-
-  # GRAFANA WITH DISCORD ALERTS
-    - name: Copy Grafana values with alerting
-      ansible.builtin.copy:
-        src: grafana-values.yml
-        dest: /tmp/grafana-values.yml
-
-    - name: Install Grafana
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          helm upgrade --install grafana grafana/grafana \
-            --namespace monitoring \
-            --values /tmp/grafana-values.yml \
-            --set adminPassword="{{ grafana_password }}" \
-            --wait --timeout=6s
-
-          kubectl get pods -n monitoring
-      retries: 24
-      delay: 6
-
-    - name: Wait for Grafana to be ready
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          kubectl wait --for=condition=ready pod \
-            -l app.kubernetes.io/name=grafana \
-            -n monitoring \
-            --timeout=6s
-
-          kubectl get pods -n monitoring
-      retries: 24
-      delay: 6
-
-    - name: Get NodePorts
-      ansible.builtin.shell:
-        cmd: |
-          export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-          echo "grafana=$(kubectl get svc grafana -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
-          echo "prometheus=$(kubectl get svc prometheus-server -n monitoring -o jsonpath='{.spec.ports[0].nodePort}')"
-      register: ports
-
-    - name: Display access info
-      ansible.builtin.debug:
-        msg:
-          - "=========================================="
-          - "   FULL MONITORING STACK DEPLOYED!"
-          - "=========================================="
-          - ""
-          - "Grafana:      http://{{ hostvars['control_plane_1'].ansible_host }}:30300"
-          - "   Username:     admin"
-          - "   Password:     {{ grafana_password }}"
-          - ""
-          - "Prometheus:   http://{{ hostvars['control_plane_1'].ansible_host }}:30900"
-          - ""
-          - "Metrics:  Prometheus"
-          - "Logs:     Loki (ALL pods automatically!)"
-          - "Alerts:   Discord webhook"
-          - ""
-          - "In Grafana → Explore → Select 'Loki' to see logs!"
-          - ""
-          - "=========================================="
-
-    - name: Display test info
-      ansible.builtin.debug:
-        msg:
-          - "Test pod created - alert will trigger in ~2 minutes"
-          - "Check Discord for alert notification"
-          - "Clean up: kubectl delete pod memory-alert-test"
-# - name: Install SealedSecrets with Helm
-#   become: true
-#   hosts: control_plane_1
-#   tasks:
-#     - name: Add sealed-secrets Helm repo
-#       ansible.builtin.shell: 
-#         cmd: |
-#           echo "adding sealed-secrets Helm repo..."
-#           helm repo add sealed-secrets https://bitnami-labs.github.io/sealed-secrets
-#           echo "helm repo updating..."
-#           helm repo update
-
-#     - name: Install SealedSecrets controller
-#       ansible.builtin.shell: 
-#         cmd: |
-#           export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-#           helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
-#             --namespace kube-system --create-namespace
-
-
-
+          kubectl apply -f sealed-secrets/
 
 
 #CLAUDE FIX v2
@@ -288,87 +85,98 @@
   become: true
   hosts: control_plane_1
   tasks:
-    - name: install ArgoCD
-      ansible.builtin.shell:
-        cmd: |
-          kubectl create namespace argocd
-          kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-      args:
-        creates: /etc/rancher/k3s/argocd-installed.marker
-      register: argocd_install
+  - name: install ArgoCD
+    ansible.builtin.shell:
+      cmd: |
+        kubectl create namespace argocd
+        kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+    args:
+      creates: /etc/rancher/k3s/argocd-installed.marker
+    register: argocd_install
+    
+  - name: Create marker file
+    ansible.builtin.file:
+      path: /etc/rancher/k3s/argocd-installed.marker
+      state: touch
+      mode: '0644'
+    when: argocd_install.changed
 
-    - name: Create marker file
-      ansible.builtin.file:
-        path: /etc/rancher/k3s/argocd-installed.marker
-        state: touch
-        mode: '0644'
-      when: argocd_install.changed
+    
 
-    - name: Wait for ArgoCD deployments to be ready
-      ansible.builtin.shell:
-        cmd: |
-          set -e
-          kubectl wait --for=condition=available --timeout=6s \
-            deployment/argocd-server \
-            deployment/argocd-repo-server \
-            -n argocd
+  - name: Wait for ArgoCD deployments to be ready
+    ansible.builtin.shell:
+      cmd: |
+        kubectl wait --for=condition=available --timeout=300s \
+          deployment/argocd-server \
+          deployment/argocd-repo-server \
+          -n argocd
+    retries: 3
+    delay: 10
+    register: wait
+    until: wait.rc == 0
 
-          kubectl get pods -n argocd
-#          echo "Pods: $(kubectl get pods -n argocd | grep 1/1 | wc -l)/$(kubectl get pods -n argocd | grep /1 | wc -l)"
-      retries: 24
-      delay: 6
-      register: wait
-      until: wait.rc == 0
+  - name: Configure ArgoCD server to run in insecure mode
+    ansible.builtin.shell:
+      cmd: |
+        kubectl patch deployment argocd-server -n argocd --type='json' \
+          -p='[{"op": "add", "path": "/spec/template/spec/containers/0/command", "value": ["argocd-server", "--insecure"]}]'
+    register: patch_result
+    changed_when: "'patched' in patch_result.stdout"
 
-    - name: Install ArgoCD CLI
-      ansible.builtin.shell:
-        cmd: |
-          VERSION=$(curl -L -s https://raw.githubusercontent.com/argoproj/argo-cd/stable/VERSION)
-          curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/download/v$VERSION/argocd-linux-amd64
-          install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
-          rm argocd-linux-amd64
-      args:
-        creates: /usr/local/bin/argocd
 
-    - name: Start port-forward in background
-      ansible.builtin.shell:
-        cmd: |
-          nohup kubectl port-forward svc/argocd-server -n argocd 8080:443 --address 127.0.0.1 > /tmp/port-forward.log 2>&1 &
-          sleep 2
-      async: 15
-      poll: 0
-      register: port_forward_job
+  - name: Install ArgoCD CLI
+    ansible.builtin.shell:
+      cmd: |
+        VERSION=$(curl -L -s https://raw.githubusercontent.com/argoproj/argo-cd/stable/VERSION)
+        curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/download/v$VERSION/argocd-linux-amd64
+        install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
+        rm argocd-linux-amd64
+    args:
+      creates: /usr/local/bin/argocd
 
-    - name: Wait for port-forward to be ready
-      ansible.builtin.wait_for:
-        port: 8080
-        host: 127.0.0.1
-        delay: 2
-        timeout: 30
+  - name: Start port-forward in background
+    ansible.builtin.shell:
+      cmd: |
+        nohup kubectl port-forward svc/argocd-server -n argocd 8080:443 --address 127.0.0.1 > /tmp/port-forward.log 2>&1 &
+        sleep 2
+    async: 15
+    poll: 0
+    register: port_forward_job
 
-    - name: Get ArgoCD initial password
-      ansible.builtin.shell:
-        cmd: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
-      register: argocd_password
+  - name: Wait for port-forward to be ready
+    ansible.builtin.wait_for:
+      port: 8080
+      host: 127.0.0.1
+      delay: 2
+      timeout: 30
+      
+  - name: Get ArgoCD initial password
+    ansible.builtin.shell:
+      cmd: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+    register: argocd_password
+    
+  - name: Login to ArgoCD
+    ansible.builtin.shell:
+      cmd: |
+        argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure &&
+        echo "{{ argocd_password.stdout }}" > argoadmin.pw
+  
+#  - name: ArgoCD list apps
+#    ansible.builtin.shell:
+#      cmd: argocd app list
 
-    - name: Login to ArgoCD
-      ansible.builtin.shell:
-        cmd: |
-          argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure &&
-          echo "{{ argocd_password.stdout }}" > argoadmin.pw
+  - name: ArgoCD create app
+    ansible.builtin.shell:
+      cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc --upsert
 
-    - name: ArgoCD create app
-      ansible.builtin.shell:
-        cmd: argocd app create grp4 --repo https://gitlab.com/devopsgp4/argocd.git --path . --dest-namespace default --dest-server https://kubernetes.default.svc --upsert
+  - name: ArgoCD app status
+    ansible.builtin.shell:
+      cmd: argocd app get grp4
 
-    - name: ArgoCD app status
-      ansible.builtin.shell:
-        cmd: argocd app get grp4
+  - name: ArgoCD app Sync
+    ansible.builtin.shell:
+      cmd: argocd app sync grp4
 
-    - name: ArgoCD app Sync
-      ansible.builtin.shell:
-        cmd: argocd app sync grp4
-
-    # - name: ArgoCD app status
-    #   ansible.builtin.shell:
-    #     cmd: argocd app get grp4
+  - name: ArgoCD app status
+    ansible.builtin.shell:
+      cmd: argocd app get grp4
