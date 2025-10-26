@@ -45,7 +45,17 @@ ___
  - install SealedSecrets
  - configure SealedSecrets
 
- ##### [ArgoCD kubectl setup](playbook.yaml#L85)
+ ##### [Monitoring](playbook.yaml#L87)
+ - monitoring namespace
+ - install prometheus
+ - wait for prometheus pods
+ - install loki stack and promtail
+ - install grafana with discord alerts
+ - wait for grafana 
+ - get nodeports
+ - check grafana for monitoring, logs and discord for alerts
+ 
+ ##### [ArgoCD kubectl setup](playbook.yaml#L286)
  - argocd namespace
  - install argocd
  - argocd install confirmation file
