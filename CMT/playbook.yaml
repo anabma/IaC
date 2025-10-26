@@ -212,7 +212,11 @@
       cmd: |
         argocd app sync grp4
         kubectl wait --for=condition=Ready --timeout=6s pod $(kubectl get pods -n cert-manager | grep "cert-manager-webhook" | awk '{print $1}' ) -n cert-manager
+        WEBHOOK_READY=$?
         kubectl apply -f rfc2136.yaml
+        if  [ $WEBHOOK_READY -ne 0 ]; then
+          exit 1
+        fi
     retries: 20
     delay: 6
 
