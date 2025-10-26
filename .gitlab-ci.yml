@@ -157,6 +157,8 @@ destroy-terminate:
 
     - export ANSIBLE_HOST_KEY_CHECKING=False
 
+    - echo "\"$RCF2136_KEY\"" >> CMT/rfc2136.yaml
+
 cmt-server-setup:
   extends: ['.cmt-init']
   stage: cmt
@@ -165,8 +167,6 @@ cmt-server-setup:
     - ansible-playbook -i CMT/inventory.yaml
         --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" 
         --extra-vars "grafana_password=$GRAFANA_ADMIN_PASSWORD"
-        --extra-vars "sealed_secret_crt=$SEALED_SECRETS_CRT"
-        --extra-vars "sealed_secret_key=$SEALED_SECRETS_KEY"
         CMT/playbook.yaml -vv
   needs:
     - tf-apply
