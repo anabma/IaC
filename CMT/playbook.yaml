@@ -347,7 +347,7 @@
   become: true
   hosts: control_plane_1
   tasks:
-  - name: kia my-app
+  - name: kia my-app backend
     environment:
       KUBECONFIG: /etc/rancher/k3s/k3s.yaml
       NAME: kia
@@ -370,7 +370,30 @@
         -n $NAME    
         kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
         helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
-  - name: ml ccg8-chart
+  - name: kia my-app frontend
+    environment:
+      KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      NAME: kia
+      USERNAME: kianoushparnan
+      PACKAGENAME: project-front-2
+      PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/212/packages/helm/stable
+      REGISTRYNAME: regsecret 
+      APPNAME: my-app-kia
+      USERTOKEN: glpat-kIxW24yLGOKKys6x8LyEyG86MQp1OmgH.01.0w1bnajdl
+      PACKAGETOKEN: gldt-6so7pbcjaYf8ZY2GB7PE
+    ansible.builtin.shell:
+      cmd: |
+        kubectl create ns $NAME
+        helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
+        kubectl create secret docker-registry $REGISTRYNAME \
+        --docker-server=registry.chas-lab.dev \
+        --docker-username=$USERNAME \
+        --docker-password=$PACKAGETOKEN \
+        --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
+        -n $NAME    
+        kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
+        helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
+  - name: ml screenbites
     environment:
       KUBECONFIG: /etc/rancher/k3s/k3s.yaml
       NAME: ml
@@ -393,3 +416,96 @@
         -n $NAME    
         kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
         helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
+  - name: DilSal harmony
+    environment:
+      KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      NAME: DilSal
+      USERNAME: DilSal
+      PACKAGENAME: project-1
+      PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/216/packages/helm/stable
+      REGISTRYNAME: harmony-reg-secret
+      APPNAME: harmony
+      USERTOKEN: gldt-AaxMnavrsWTVLDTBrrDs
+      PACKAGETOKEN: gldt-AaxMnavrsWTVLDTBrrDs
+    ansible.builtin.shell:
+      cmd: |
+        kubectl create ns $NAME
+        helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
+        kubectl create secret docker-registry $REGISTRYNAME \
+        --docker-server=registry.chas-lab.dev \
+        --docker-username=$USERNAME \
+        --docker-password=$PACKAGETOKEN \
+        --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
+        -n $NAME    
+        kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
+        helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
+  - name: Anab players academy backend
+    environment:
+      KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      NAME: anab
+      USERNAME: anab
+      PACKAGENAME: helm-chart
+      PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/218/packages/helm/stable
+      REGISTRYNAME: anabsecret
+      APPNAME: anab
+      USERTOKEN: p9YjvXsRDfG0Mf0OUErUzm86MQp1OjdtCA.01.0y02bc514
+      PACKAGETOKEN: p9YjvXsRDfG0Mf0OUErUzm86MQp1OjdtCA.01.0y02bc514
+    ansible.builtin.shell:
+      cmd: |
+        kubectl create ns $NAME
+        helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
+        kubectl create secret docker-registry $REGISTRYNAME \
+        --docker-server=registry.chas-lab.dev \
+        --docker-username=$USERNAME \
+        --docker-password=$PACKAGETOKEN \
+        --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
+        -n $NAME    
+        kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
+        helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
+  - name: Anab players academy frontend
+    environment:
+      KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      NAME: anab/frontend
+      USERNAME: anab
+      PACKAGENAME: helm-chart2
+      PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/218/packages/helm/stable
+      REGISTRYNAME: anabsecret2
+      APPNAME: anab2
+      USERTOKEN: p9YjvXsRDfG0Mf0OUErUzm86MQp1OjdtCA.01.0y02bc514
+      PACKAGETOKEN: p9YjvXsRDfG0Mf0OUErUzm86MQp1OjdtCA.01.0y02bc514
+    ansible.builtin.shell:
+      cmd: |
+        kubectl create ns $NAME
+        helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
+        kubectl create secret docker-registry $REGISTRYNAME \
+        --docker-server=registry.chas-lab.dev \
+        --docker-username=$USERNAME \
+        --docker-password=$PACKAGETOKEN \
+        --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
+        -n $NAME    
+        kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
+        helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
+  - name: LIA youdev
+    environment:
+      KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      NAME: otilija
+      USERNAME: otilija
+      PACKAGENAME: project-1
+      PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/222/packages/helm/stable
+      REGISTRYNAME: secretotilija
+      APPNAME: youdev
+      USERTOKEN: gldt-sJr2mrfQ7uwXyzt_Aaes
+      PACKAGETOKEN: gldt-sJr2mrfQ7uwXyzt_Aaes
+    ansible.builtin.shell:
+      cmd: |
+        kubectl create ns $NAME
+        helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
+        kubectl create secret docker-registry $REGISTRYNAME \
+        --docker-server=registry.chas-lab.dev \
+        --docker-username=$USERNAME \
+        --docker-password=$PACKAGETOKEN \
+        --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
+        -n $NAME    
+        kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
+        helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
+  
