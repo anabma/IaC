@@ -383,7 +383,6 @@
       PACKAGETOKEN: gldt-6so7pbcjaYf8ZY2GB7PE
     ansible.builtin.shell:
       cmd: |
-        kubectl create ns $NAME
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
@@ -475,7 +474,6 @@
       PACKAGETOKEN: p9YjvXsRDfG0Mf0OUErUzm86MQp1OjdtCA.01.0y02bc514
     ansible.builtin.shell:
       cmd: |
-        kubectl create ns $NAME
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
