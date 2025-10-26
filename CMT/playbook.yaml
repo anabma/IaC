@@ -120,7 +120,10 @@
     ansible.builtin.shell:
       cmd: |
         kubectl patch deployment argocd-server -n argocd --type='json' \
-          -p='[{"op": "add", "path": "/spec/template/spec/containers/0/command", "value": ["argocd-server", "--insecure"]}]'
+          -p='[
+            {"op": "remove", "path": "/spec/template/spec/containers/0/args"},
+            {"op": "add", "path": "/spec/template/spec/containers/0/command", "value": ["argocd-server", "--insecure"]}
+          ]'
     register: patch_result
     changed_when: "'patched' in patch_result.stdout"
 
