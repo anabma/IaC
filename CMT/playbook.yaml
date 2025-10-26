@@ -79,22 +79,7 @@
     until: crd_wait.rc == 0
 
 
-- name: Apply secret from rfc2136.yaml
-  become: true
-  hosts: control_plane_1
-  environment:
-    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-  tasks:
-  - name: Create cert-manager namespace
-    ansible.builtin.shell:
-      cmd: kubectl create namespace cert-manager
-  - name: Get rfc2136.yaml
-    ansible.builtin.copy:
-      src: rfc2136.yaml
-      dest: rfc2136.yaml
-  - name: Apply rfc2136 secret
-    ansible.builtin.shell:
-      cmd: kubectl apply -f rfc2136.yaml 
+
 
 #CLAUDE FIX v2
 - name: ArgoCD kubectl setup
@@ -189,6 +174,38 @@
   - name: ArgoCD app status
     ansible.builtin.shell:
       cmd: argocd app get grp4
+
+- name: Apply secret from rfc2136.yaml
+  become: true
+  hosts: control_plane_1
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+  tasks:
+  - name: Create cert-manager namespace
+    ansible.builtin.shell:
+      cmd: kubectl create namespace cert-manager
+  - name: Get rfc2136.yaml
+    ansible.builtin.copy:
+      src: rfc2136.yaml
+      dest: rfc2136.yaml
+  - name: Apply rfc2136 secret
+    ansible.builtin.shell:
+      cmd: kubectl apply -f rfc2136.yaml 
+
+- name: ArgoCD setup
+  become: true
+  hosts: control_plane_1
+  tasks:
+  - name: Get ArgoCD initial password
+    ansible.builtin.shell:
+      cmd: kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+    register: argocd_password
+    
+  - name: Login to ArgoCD
+    ansible.builtin.shell:
+      cmd: |
+        argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure &&
+        echo "{{ argocd_password.stdout }}" > argoadmin.pw
 
   - name: ArgoCD app Sync
     ansible.builtin.shell:
