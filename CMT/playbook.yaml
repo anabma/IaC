@@ -378,7 +378,7 @@
       PACKAGENAME: project-front-2
       PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/212/packages/helm/stable
       REGISTRYNAME: regsecret 
-      APPNAME: my-app-kia
+      APPNAME: my-app-front
       USERTOKEN: glpat-kIxW24yLGOKKys6x8LyEyG86MQp1OmgH.01.0w1bnajdl
       PACKAGETOKEN: gldt-6so7pbcjaYf8ZY2GB7PE
     ansible.builtin.shell:
