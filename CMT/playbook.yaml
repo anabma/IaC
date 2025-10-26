@@ -211,9 +211,10 @@
     ansible.builtin.shell:
       cmd: |
         argocd app sync grp4
+        kubectl wait --for=condition=Ready --timeout=6s pod $(kubectl get pods -n cert-manager | grep "cert-manager-webhook" | awk '{print $1}' ) -n cert-manager
         kubectl apply -f rfc2136.yaml
-    retries: 10
-    delay: 5
+    retries: 20
+    delay: 6
 
   - name: ArgoCD app status
     ansible.builtin.shell:
