@@ -31,7 +31,6 @@ build-utils-auto:
   extends: ['.build-utils']
   stage: build
   image: docker
-  when: manual
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes: 
@@ -56,7 +55,6 @@ build-skip:
 tf-lint:
   stage: iac-init
   image: $CI_REGISTRY_IMAGE/utils:latest
-  when: manual
   script:
     - cd main
     - tflint
@@ -80,7 +78,6 @@ tf-validate:
   extends: ['.tf-init'] 
   stage: iac-init
   image: $CI_REGISTRY_IMAGE/utils:latest
-  when: manual
   script:
 #    - cd main
     - terraform validate
@@ -91,7 +88,6 @@ tf-plan:
   extends: ['.tf-init'] 
   stage: iac-exec
   image: $CI_REGISTRY_IMAGE/utils:latest
-  when: manual
   script:
 #    - cd main
     - terraform plan
@@ -138,7 +134,6 @@ tf-destroy:
 destroy-terminate:
   stage: iac-exec
   image: alpine/curl:latest
-  when: manual
   script:
   - echo Destroy Triggered - Pipeline Terminated
   - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}"
@@ -173,3 +168,5 @@ cmt-server-setup:
         --extra-vars "sealed_secret_crt=$SEALED_SECRETS_CRT"
         --extra-vars "sealed_secret_key=$SEALED_SECRETS_KEY"
         CMT/playbook.yaml -vv
+  needs:
+    - tf-apply
