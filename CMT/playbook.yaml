@@ -116,16 +116,16 @@
     register: wait
     until: wait.rc == 0
 
-  - name: Configure ArgoCD server to run in insecure mode
-    ansible.builtin.shell:
-      cmd: |
-        kubectl patch deployment argocd-server -n argocd --type='json' \
-          -p='[
-            {"op": "remove", "path": "/spec/template/spec/containers/0/args"},
-            {"op": "add", "path": "/spec/template/spec/containers/0/command", "value": ["argocd-server", "--insecure"]}
-          ]'
-    register: patch_result
-    changed_when: "'patched' in patch_result.stdout"
+  # - name: Configure ArgoCD server to run in insecure mode
+  #   ansible.builtin.shell:
+  #     cmd: |
+  #       kubectl patch deployment argocd-server -n argocd --type='json' \
+  #         -p='[
+  #           {"op": "remove", "path": "/spec/template/spec/containers/0/args"},
+  #           {"op": "add", "path": "/spec/template/spec/containers/0/command", "value": ["argocd-server", "--insecure"]}
+  #         ]'
+  #   register: patch_result
+  #   changed_when: "'patched' in patch_result.stdout"
 
 
   - name: Install ArgoCD CLI
