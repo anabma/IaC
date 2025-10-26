@@ -343,69 +343,67 @@
     ansible.builtin.shell:
       cmd: argocd app get grp4
 
-- name: ArgoCD deploy helm charts
-  become: true
-  hosts: control_plane_1
-  tasks:
-    - name: add helm repo Kia
-      environment:
-        NAME: kia
-        USERNAME: kianoushparnan
-        TOKEN: glpat-kIxW24yLGOKKys6x8LyEyG86MQp1OmgH.01.0w1bnajdl
-        PROJECTNAME: project-2
-        PACKAGE: https://git.chas-lab.dev/api/v4/projects/212/packages/helm/stable
-      ansible.builtin.include_vars:
-        file: ../keys/HELMVARS-$NAME
-        name: HELMVARS-$NAME
-      ansible.builtin.shell:
-        cmd: helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL
-    - name: add credential 
-      environment:
-        NAME: kia
-        USERNAME: kianoushparnan
-        REGISTRYNAME: regcred
-        TOKEN: gldt-fMqjVgQtdstzvGUipfC1
-        APPNAME: my-app
-        PROJECTNAME: project-2
-        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-      ansible.builtin.shell:
-        cmd: |
-          kubectl create secret docker-registry $REGISTRYNAME \
-          --docker-server=registry.chas-lab.dev \
-          --docker-username=$USERNAME \
-          --docker-password=$TOKEN \
-          --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
-          -n $NAME
-    
-          kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
-          helm install $APPNAME $PROJECTNAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME 
+#- name: ArgoCD deploy helm charts
+#  become: true
+#  hosts: control_plane_1
+#  tasks:
+#    - name: add helm repo Kia
+#      environment:
+#        NAME: kia
+#        USERNAME: kianoushparnan
+#        TOKEN: glpat-kIxW24yLGOKKys6x8LyEyG86MQp1OmgH.01.0w1bnajdl
+#        PROJECTNAME: project-2
+#        PACKAGE: https://git.chas-lab.dev/api/v4/projects/212/packages/helm/stable
+#      ansible.builtin.include_vars:
+#        file: ../keys/HELMVARS-$NAME
+#        name: HELMVARS-$NAME
+#      ansible.builtin.shell:
+#        cmd: helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL
+#    - name: add credential 
+#      environment:
+#        NAME: kia
+#        USERNAME: kianoushparnan
+#        REGISTRYNAME: regcred
+#        TOKEN: gldt-fMqjVgQtdstzvGUipfC1
+#        APPNAME: my-app
+#        PROJECTNAME: project-2
+#        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+#      ansible.builtin.shell:
+#        cmd: |
+#          kubectl create secret docker-registry $REGISTRYNAME \
+#          --docker-server=registry.chas-lab.dev \
+#          --docker-username=$USERNAME \
+#          --docker-password=$TOKEN \
+#          --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
+#          -n $NAME
+#    
+#          kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
+#          helm install $APPNAME $PROJECTNAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME 
 
 
 - name: ArgoCD deploy helm charts
   become: true
   hosts: control_plane_1
   tasks:
-    - name: kia my-app
-      environment:
-        KUBECONFIG: /etc/rancher/k3s/k3s.yaml
-        NAME: kia
-        USERNAME: kianoushparnan
-        PACKAGENAME: project-2
-        PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/212/packages/helm/stable
-        REGISTRYNAME: regcred
-        APPNAME: my-app
-        USERTOKEN: "{{ HELMVARS_USERTOKEN_kia }}"
-        PACKAGETOKEN: "{{ HELMVARS_PACKAGETOKEN_kia }}"
-      ansible.builtin.shell:
-        cmd: |
-          helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL
-          
-          kubectl create secret docker-registry $REGISTRYNAME \
-          --docker-server=registry.chas-lab.dev \
-          --docker-username=$USERNAME \
-          --docker-password=$PACKAGETOKEN \
-          --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
-          -n $NAME
-    
-          kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
-          helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
+  - name: kia my-app
+    environment:
+      KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      NAME: kia
+      USERNAME: kianoushparnan
+      PACKAGENAME: project-2
+      PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/212/packages/helm/stable
+      REGISTRYNAME: regcred
+      APPNAME: my-app
+      USERTOKEN: "{{ HELMVARS_USERTOKEN_kia }}"
+      PACKAGETOKEN: "{{ HELMVARS_PACKAGETOKEN_kia }}"
+    ansible.builtin.shell:
+      cmd: |
+        helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
+        kubectl create secret docker-registry $REGISTRYNAME \
+        --docker-server=registry.chas-lab.dev \
+        --docker-username=$USERNAME \
+        --docker-password=$PACKAGETOKEN \
+        --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
+        -n $NAME    
+        kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
+        helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
