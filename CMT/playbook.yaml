@@ -181,9 +181,9 @@
   environment:
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml
   tasks:
-  - name: Create cert-manager namespace
-    ansible.builtin.shell:
-      cmd: kubectl create namespace cert-manager
+  # - name: Create cert-manager namespace
+  #   ansible.builtin.shell:
+  #     cmd: kubectl create namespace cert-manager
   - name: Get rfc2136.yaml
     ansible.builtin.copy:
       src: rfc2136.yaml
