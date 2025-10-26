@@ -139,7 +139,7 @@ destroy-terminate:
   - echo Destroy Triggered - Pipeline Terminated
   - curl --request POST "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/pipelines/${CI_PIPELINE_ID}/cancel?token=${GITLAB_PIPELINE_TROGGER_TOKEN}"
   - sleep 10
-  - exit 1
+  - exit 0
   needs:
     - tf-destroy
 
@@ -159,23 +159,16 @@ destroy-terminate:
 
     - export ANSIBLE_HOST_KEY_CHECKING=False
 
+    - echo "\"$RCF2136_KEY\"" >> CMT/rfc2136.yaml
+
 cmt-server-setup:
   extends: ['.cmt-init']
   stage: cmt
   image: $CI_REGISTRY_IMAGE/utils:latest
   script:
-    - ansible-playbook -i CMT/inventory.yaml 
+    - ansible-playbook -i CMT/inventory.yaml
         --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" 
-        --extra-vars "grafana_password=$GRAFANA_ADMIN_PASSWORD" 
+        --extra-vars "grafana_password=$GRAFANA_ADMIN_PASSWORD"
         CMT/playbook.yaml -vv
   needs:
     - tf-apply
-
-#cmt-argo-setup:
-#  extends: ['.cmt-init']
-#  stage: cmt
-#  image: $CI_REGISTRY_IMAGE/utils:latest
-#  script:
-#    - ansible-playbook -i CMT/inventory.yaml --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" CMT/playbook-argo.yaml -vv
-#  needs:
-#    - cmt-server-setup
