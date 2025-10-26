@@ -128,7 +128,7 @@ alerting:
             execErrState: Alerting
             for: 1m
             annotations:
-              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is using more than 85% memory'
+              description: 'Pod {{ `{{ $labels.pod }}` }} in namespace {{ `{{ $labels.namespace }}` }} is using more than 85% memory'
               summary: 'High memory usage detected'
             labels:
               severity: warning
@@ -180,7 +180,7 @@ alerting:
             execErrState: Alerting
             for: 1m
             annotations:
-              description: 'Pod {{ $labels.pod }} has restarted in the last 10 minutes'
+              description: 'Pod {{ `{{ $labels.pod }}` }} has restarted in the last 10 minutes'
               summary: 'Pod restart detected'
             labels:
               severity: warning
@@ -197,16 +197,16 @@ alerting:
             settings:
               url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
               message: |
-                **{{ .GroupLabels.alertname }}**
-                **Status:** {{ .Status }}
-                {{ if .CommonLabels.severity }}**Severity:** {{ .CommonLabels.severity }}{{ end }}
-                {{ if .CommonLabels.pod }}**Pod:** {{ .CommonLabels.pod }}{{ end }}
-                {{ if .CommonLabels.namespace }}**Namespace:** {{ .CommonLabels.namespace }}{{ end }}
+                **{{ `{{ .GroupLabels.alertname }}` }}**
+                **Status:** {{ `{{ .Status }}` }}
+                {{ `{{ if .CommonLabels.severity }}` }}**Severity:** {{ `{{ .CommonLabels.severity }}` }}{{ `{{ end }}` }}
+                {{ `{{ if .CommonLabels.pod }}` }}**Pod:** {{ `{{ .CommonLabels.pod }}` }}{{ `{{ end }}` }}
+                {{ `{{ if .CommonLabels.namespace }}` }}**Namespace:** {{ `{{ .CommonLabels.namespace }}` }}{{ `{{ end }}` }}
   
-                {{ range .Alerts }}
-                {{ .Annotations.description }}
-                {{ end }}
-              title: 'Grafana Alert: {{ .GroupLabels.alertname }}'
+                {{ `{{ range .Alerts }}` }}
+                {{ `{{ .Annotations.description }}` }}
+                {{ `{{ end }}` }}
+              title: 'Grafana Alert: {{ `{{ .GroupLabels.alertname }}` }}'
               use_discord_username: false
 
   # Alert routing policy
