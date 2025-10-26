@@ -128,7 +128,7 @@ alerting:
             execErrState: Alerting
             for: 1m
             annotations:
-              description: 'Pod {{ `{{ $labels.pod }}` }} in namespace {{ `{{ $labels.namespace }}` }} is using more than 85% memory'
+              description: 'Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is using more than 85% memory'
               summary: 'High memory usage detected'
             labels:
               severity: warning
@@ -180,7 +180,7 @@ alerting:
             execErrState: Alerting
             for: 1m
             annotations:
-              description: 'Pod {{ `{{ $labels.pod }}` }} has restarted in the last 10 minutes'
+              description: 'Pod {{ $labels.pod }} has restarted in the last 10 minutes'
               summary: 'Pod restart detected'
             labels:
               severity: warning
@@ -206,10 +206,8 @@ alerting:
                 {{ range .Alerts }}
                 {{ .Annotations.description }}
                 {{ end }}
-
               title: 'Grafana Alert: {{ .GroupLabels.alertname }}'
               use_discord_username: false
-  
 
   # Alert routing policy
   policies.yaml:
