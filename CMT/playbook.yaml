@@ -188,9 +188,9 @@
     ansible.builtin.copy:
       src: rfc2136.yaml
       dest: rfc2136.yaml
-  - name: Apply rfc2136 secret
-    ansible.builtin.shell:
-      cmd: kubectl apply -f rfc2136.yaml 
+  # - name: Apply rfc2136 secret
+  #   ansible.builtin.shell:
+  #     cmd: kubectl apply -f rfc2136.yaml 
 
 - name: ArgoCD setup
   become: true
@@ -209,7 +209,11 @@
 
   - name: ArgoCD app Sync
     ansible.builtin.shell:
-      cmd: argocd app sync grp4
+      cmd: |
+        argocd app sync grp4
+        kubectl apply -f rfc2136.yaml
+    retries: 10
+    delay: 5
 
   - name: ArgoCD app status
     ansible.builtin.shell:
