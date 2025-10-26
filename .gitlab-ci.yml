@@ -160,6 +160,9 @@ destroy-terminate:
     - export ANSIBLE_HOST_KEY_CHECKING=False
 
     - echo "\"$RCF2136_KEY\"" >> CMT/rfc2136.yaml
+    - HELMVARS_USERTOKEN=$(echo "$HELMVARS_USERTOKEN_kia" | base64 -d)
+    - HELMVARS_PACKAGETOKEN=$(echo "$HELMVARS_PACKAGETOKEN_kia" | base64 -d)
+    - echo "USERTOKEN=$HELMVARS_USERTOKEN, PACKAGETOKEN=$HELMVARS_PACKAGETOKEN"
 
 cmt-server-setup:
   extends: ['.cmt-init']
