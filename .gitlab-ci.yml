@@ -169,6 +169,8 @@ cmt-server-setup:
     - ansible-playbook -i CMT/inventory.yaml
         --extra-vars "cluster_token=$ANSIBLE_CLUSTER_TOKEN" 
         --extra-vars "grafana_password=$GRAFANA_ADMIN_PASSWORD"
+        --extra-vars $("$HELMVARS_USERTOKEN_kia" | base64 -d)
+        --extra-vars $("$HELMVARS_PACKAGETOKEN_kia" | base64 -d)
         CMT/playbook.yaml -vv
   needs:
     - tf-apply
