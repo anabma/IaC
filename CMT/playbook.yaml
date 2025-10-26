@@ -220,11 +220,6 @@
     register: crd_wait
     until: crd_wait.rc == 0
 
-
-
-
-
-#CLAUDE FIX v2
 - name: ArgoCD kubectl setup
   become: true
   hosts: control_plane_1
@@ -258,18 +253,6 @@
     delay: 10
     register: wait
     until: wait.rc == 0
-
-  # - name: Configure ArgoCD server to run in insecure mode
-  #   ansible.builtin.shell:
-  #     cmd: |
-  #       kubectl patch deployment argocd-server -n argocd --type='json' \
-  #         -p='[
-  #           {"op": "remove", "path": "/spec/template/spec/containers/0/args"},
-  #           {"op": "add", "path": "/spec/template/spec/containers/0/command", "value": ["argocd-server", "--insecure"]}
-  #         ]'
-  #   register: patch_result
-  #   changed_when: "'patched' in patch_result.stdout"
-
 
   - name: Install ArgoCD CLI
     ansible.builtin.shell:
@@ -307,10 +290,6 @@
       cmd: |
         argocd login 127.0.0.1:8080 --username admin --password {{ argocd_password.stdout }} --insecure &&
         echo "{{ argocd_password.stdout }}" > argoadmin.pw
-  
-#  - name: ArgoCD list apps
-#    ansible.builtin.shell:
-#      cmd: argocd app list
 
 
   - name: ArgoCD create app
@@ -327,16 +306,10 @@
   environment:
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml
   tasks:
-  # - name: Create cert-manager namespace
-  #   ansible.builtin.shell:
-  #     cmd: kubectl create namespace cert-manager
   - name: Get rfc2136.yaml
     ansible.builtin.copy:
       src: rfc2136.yaml
       dest: rfc2136.yaml
-  # - name: Apply rfc2136 secret
-  #   ansible.builtin.shell:
-  #     cmd: kubectl apply -f rfc2136.yaml 
 
 - name: ArgoCD setup
   become: true
