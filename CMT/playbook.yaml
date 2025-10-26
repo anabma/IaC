@@ -360,7 +360,7 @@
       PACKAGETOKEN: gldt-fMqjVgQtdstzvGUipfC1
     ansible.builtin.shell:
       cmd: |
-        kubectl create ns $NAME
+        kubectl create namespace $NAME --dry-run=client -o yaml | kubectl apply -f -
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
@@ -383,6 +383,7 @@
       PACKAGETOKEN: gldt-6so7pbcjaYf8ZY2GB7PE
     ansible.builtin.shell:
       cmd: |
+        kubectl create namespace $NAME --dry-run=client -o yaml | kubectl apply -f -
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
@@ -405,7 +406,7 @@
       PACKAGETOKEN: gldt-zSuNNfff92WnriLpVGPC
     ansible.builtin.shell:
       cmd: |
-        kubectl create ns $NAME
+        kubectl create namespace $NAME --dry-run=client -o yaml | kubectl apply -f -
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
@@ -428,7 +429,7 @@
       PACKAGETOKEN: gldt-AaxMnavrsWTVLDTBrrDs
     ansible.builtin.shell:
       cmd: |
-        kubectl create ns $NAME
+        kubectl create namespace $NAME --dry-run=client -o yaml | kubectl apply -f -
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
@@ -451,7 +452,7 @@
       PACKAGETOKEN: p9YjvXsRDfG0Mf0OUErUzm86MQp1OjdtCA.01.0y02bc514
     ansible.builtin.shell:
       cmd: |
-        kubectl create ns $NAME
+        kubectl create namespace $NAME --dry-run=client -o yaml | kubectl apply -f -
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
@@ -474,6 +475,7 @@
       PACKAGETOKEN: p9YjvXsRDfG0Mf0OUErUzm86MQp1OjdtCA.01.0y02bc514
     ansible.builtin.shell:
       cmd: |
+        kubectl create namespace $NAME --dry-run=client -o yaml | kubectl apply -f -
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
@@ -496,7 +498,7 @@
       PACKAGETOKEN: gldt-sJr2mrfQ7uwXyzt_Aaes
     ansible.builtin.shell:
       cmd: |
-        kubectl create ns $NAME
+        kubectl create namespace $NAME --dry-run=client -o yaml | kubectl apply -f -
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
