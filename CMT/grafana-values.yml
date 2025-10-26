@@ -12,7 +12,7 @@ grafana.ini:
   alerting:
     enabled: false
 
-# Prometheus datasource
+# Prometheus & loki datasource 
 datasources:
   datasources.yaml:
     apiVersion: 1
@@ -31,7 +31,7 @@ datasources:
         access: proxy
         editable: true
 
-# Alert rules (larmen!)
+# Alert rules 
 alerting:
   rules.yaml:
     apiVersion: 1
@@ -185,7 +185,7 @@ alerting:
             labels:
               severity: warning
 
-  # Discord webhook kontakt - FIXAT MED ESCAPED TEMPLATES!
+  # Discord webhook 
   contactpoints.yaml:
     apiVersion: 1
     contactPoints:
@@ -197,7 +197,7 @@ alerting:
             settings:
               url: 'https://discord.com/api/webhooks/1425063016474480732/--Gp8V4APceMXgD46N5Wpz6JtEHpDFRAWgB_VOKl6NT_4Th48866IhBGCCmj40DwyZTn'
               message: |
-                🚨 **{{ `{{ .GroupLabels.alertname }}` }}**
+                  **{{ `{{ .GroupLabels.alertname }}` }}**
                 
                 **Status:** {{ `{{ .Status }}` }}
                 {{ `{{ if .CommonLabels.severity }}` }}**Severity:** {{ `{{ .CommonLabels.severity }}` }}{{ `{{ end }}` }}
@@ -205,7 +205,7 @@ alerting:
                 {{ `{{ if .CommonLabels.namespace }}` }}**Namespace:** {{ `{{ .CommonLabels.namespace }}` }}{{ `{{ end }}` }}
                 
                 {{ `{{ range .Alerts }}` }}
-                📝 {{ `{{ .Annotations.description }}` }}
+                  {{ `{{ .Annotations.description }}` }}
                 {{ `{{ end }}` }}
               title: 'Grafana Alert: {{ `{{ .GroupLabels.alertname }}` }}'
               use_discord_username: false
