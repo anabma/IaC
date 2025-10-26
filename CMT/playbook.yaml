@@ -361,6 +361,7 @@
         USERTOKEN="{{ HELMVARS_USERTOKEN_kia }}"
         PACKAGETOKEN="{{ HELMVARS_PACKAGETOKEN_kia }}"
         echo "USERTOKEN=$USERTOKEN, PACKAGETOKEN=$PACKAGETOKEN"
+        kubectl create ns $NAME
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
