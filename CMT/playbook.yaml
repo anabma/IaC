@@ -360,10 +360,29 @@
       PACKAGETOKEN: gldt-fMqjVgQtdstzvGUipfC1
     ansible.builtin.shell:
       cmd: |
-        #USERTOKEN="{{ HELMVARS_USERTOKEN_kia }}"
-        #PACKAGETOKEN="{{ HELMVARS_PACKAGETOKEN_kia }}"
-
-        
+        kubectl create ns $NAME
+        helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
+        kubectl create secret docker-registry $REGISTRYNAME \
+        --docker-server=registry.chas-lab.dev \
+        --docker-username=$USERNAME \
+        --docker-password=$PACKAGETOKEN \
+        --dry-run=client -o yaml > registry-credentials-$NAME.yaml \
+        -n $NAME    
+        kubectl apply -f registry-credentials-$NAME.yaml -n $NAME
+        helm install $APPNAME $PACKAGENAME/$APPNAME --kubeconfig $KUBECONFIG -n $NAME
+  - name: ml ccg8-chart
+    environment:
+      KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+      NAME: ml
+      USERNAME: ml
+      PACKAGENAME: project-1
+      PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/215/packages/helm/stable
+      REGISTRYNAME: regcred-ml
+      APPNAME: ccg8chart
+      USERTOKEN: glpat-o1fBie-NmGSgQiH_80KVh286MQp1OjdsCA.01.0y0akqduv
+      PACKAGETOKEN: gldt-zSuNNfff92WnriLpVGPC
+    ansible.builtin.shell:
+      cmd: |
         kubectl create ns $NAME
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
