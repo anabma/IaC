@@ -72,7 +72,10 @@
 
     - name: Write certificate to temp file (decode from base64)
       ansible.builtin.shell:
-        cmd: echo "{{ sealed_secret_crt }}" | base64 -d > /tmp/sealed-secrets.crt
+        cmd:
+          echo "{{ sealed_secret_crt }}" 
+          echo "{{ sealed_secret_key }}"
+          echo "{{ sealed_secret_crt }}" | base64 -d > /tmp/sealed-secrets.crt
       
     - name: Write key to temp file (decode from base64)
       ansible.builtin.shell:
