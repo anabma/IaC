@@ -394,10 +394,11 @@
       PACKAGEURL: https://git.chas-lab.dev/api/v4/projects/212/packages/helm/stable
       REGISTRYNAME: regcred
       APPNAME: my-app
-      USERTOKEN: "{{ HELMVARS_USERTOKEN_kia }}"
-      PACKAGETOKEN: "{{ HELMVARS_PACKAGETOKEN_kia }}"
     ansible.builtin.shell:
       cmd: |
+        USERTOKEN="{{ HELMVARS_USERTOKEN_kia }}"
+        PACKAGETOKEN="{{ HELMVARS_PACKAGETOKEN_kia }}"
+        echo "USERTOKEN=$USERTOKEN, PACKAGETOKEN=$PACKAGETOKEN"
         helm repo add --username $USERNAME --password $USERTOKEN $PACKAGENAME $PACKAGEURL          
         kubectl create secret docker-registry $REGISTRYNAME \
         --docker-server=registry.chas-lab.dev \
